@@ -3570,10 +3570,14 @@
       }
       if (d.on && !EXM_MAT[d.trim]) d.on = false;   /* ese trimestre aún no tiene material */
       var gs = (EXM_GRUPOS[d.curso] || []).slice(), now = new Date(), iso = now.getDay() || 7, m = now.getHours() * 60 + now.getMinutes();
-      (r[1] || []).forEach(function (f) {
-        if (gs.indexOf(f.grupo) < 0 || +f.dia_iso !== iso) return;
-        var a = exmMin(f.hora_ini), b = exmMin(f.hora_fin); if (a === null || b === null) return;
-        if (m >= a - 15 && m < b && !d.ahora) d.ahora = f.grupo;
+      /* (30-nov-2026, Iago: «que el dictado que se reproduzca coincida con el de su grupo») primero el grupo que está EN CLASE
+         ahora; solo si no hay ninguno, el que empieza en 15 min (antes, de 18:45 a 19:00 podía premarcar el grupo siguiente). */
+      [function (a, b) { return m >= a && m < b; }, function (a, b) { return m >= a - 15 && m < a; }].forEach(function (cumple) {
+        (r[1] || []).forEach(function (f) {
+          if (d.ahora || gs.indexOf(f.grupo) < 0 || +f.dia_iso !== iso) return;
+          var a = exmMin(f.hora_ini), b = exmMin(f.hora_fin); if (a === null || b === null) return;
+          if (cumple(a, b)) d.ahora = f.grupo;
+        });
       });
       if (d.ahora) gs.sort(function (x, y) { return (x === d.ahora ? 0 : 1) - (y === d.ahora ? 0 : 1); });
       d.grupos = gs;
