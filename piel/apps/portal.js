@@ -299,10 +299,13 @@
       var badge = dicts.length === 1 ? (nums[0] ? 'Nº' + nums[0] : '') : (nums.every(function (x) { return x && x === nums[0]; }) ? 'Nº' + nums[0] : String(dicts.length));
       var exD = exmOpsDict().length > 0;   /* (6-nov-2026) semana de exámenes: «Dictado de examen · grupo» arriba */
       if (!dicts.length) badge = '';   /* (7-nov-2026) el examen se marca con la estrellita de la esquina (exmEstrellas), no con «EX» */
-      barra.appendChild(cuadro('lm-ic-dict', 'diapason', exD ? 'Dictado de examen y dictado activo' : 'Dictado activo' + (dicts.length === 1 && nums[0] ? ' nº ' + nums[0] : ''), function (b) {
+      /* (30-nov-2026, Iago en el aula) «aquí solo tendría que estar esta semana el dictado del examen»: en semana de exámenes el
+         diapasón solo ofrece «Dictado de examen» (sin el «Dictado nº N» de la semana ni su número en la esquina). */
+      if (exD) badge = '';
+      barra.appendChild(cuadro('lm-ic-dict', 'diapason', exD ? 'Dictado de examen' : 'Dictado activo' + (dicts.length === 1 && nums[0] ? ' nº ' + nums[0] : ''), function (b) {
         var ds = qa('#da-mini .da-btn'), ex = exmOpsDict();
         if (ds.length === 1 && !ex.length) { pulsa(ds[0]); return; }
-        abrirMenu(b, ex.concat(ds.map(function (x) { var m = /nº\s*(\d+)/i.exec(x.textContent); return { t: 'Dictado' + (m ? ' nº ' + m[1] : ''), s: x.getAttribute('data-curso') || '', fn: function () { pulsa(x); } }; })));
+        abrirMenu(b, ex.length ? ex : ds.map(function (x) { var m = /nº\s*(\d+)/i.exec(x.textContent); return { t: 'Dictado' + (m ? ' nº ' + m[1] : ''), s: x.getAttribute('data-curso') || '', fn: function () { pulsa(x); } }; }));
       }, dicts.length > 1 || exD, badge));
     }
     /* (28-sep, Iago) el Sorteo NO va en la portada: su botón sigue en la hilera oculta */
