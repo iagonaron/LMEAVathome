@@ -363,8 +363,13 @@ body.f-sug .sug{border-color:#facc15}
     /* (27-nov-2026, Iago) abajo, solo cómo sumar (lo pone arranca) */
     /* la actitud: si Iago ya la puso este trimestre, esa es la definitiva (las fuerzas explican cómo se llegó); si no, desde el 2.º, la del anterior como punto de partida */
     var base = P.base != null ? +P.base : null, prev = P.prev != null ? +P.prev : null, definitiva = base != null;
+    /* (3-dic-2026, Iago) «sale que yo le puse un 8 de actitud y luego le sube a 10 lo que suma… pero yo le di ya el 10… respeta mi nota
+       base»: la nota de Iago es la que él marcó (diario_actitud_extra, campo «base», llega en d.params), no la final menos lo sumado
+       (con el tope de 10 esa resta la bajaba: 10 − 2 = 8). Solo si no la hay, se calcula como antes. */
+    var PR = d.params || {}, bDe = function (tt) { var v = PR[tt + ':base']; return (v != null && v !== '' && isFinite(+v)) ? +v : null; };
+    var prevT = { '2T': '1T', '3T': '2T' }[t], iago = definitiva ? bDe(t) : (prevT ? bDe(prevT) : null);
     return { grupo: P.grupoTxt || '', nombre: P.nombre || '', t: t, f: f, sug: sug.slice(0, 3), areas: areas, puntos: puntos,
-             definitiva: definitiva, base: definitiva ? base : (t !== '1T' ? prev : null), tagPrev: tagPrev || (TPREV[t] || null), hayP: hayP, cuenta: P.cuenta || '', faltasAl: d.faltas_al || null, gp: gp,
+             definitiva: definitiva, base: definitiva ? base : (t !== '1T' ? (iago != null ? iago : prev) : null), iago: iago, tagPrev: tagPrev || (TPREV[t] || null), hayP: hayP, cuenta: P.cuenta || '', faltasAl: d.faltas_al || null, gp: gp,
              nuevo: P.nuevo || NUEVO_URL, megustas: d.megustas || [], semLlena: !!(d.semana && d.semana.secs >= (d.semana.tope || 1800)), sinv: d.sin_verificar || 0, renueva: d.semana ? d.semana.renueva : null };
   }
   function arranca(C) {
@@ -428,7 +433,7 @@ body.f-sug .sug{border-color:#facc15}
   var NP = Math.max(0, Math.min(POS, NUEVOS.reduce(function (a, x) { return a + (+x.pts || 0); }, 0)));
   if (!NP) NUEVOS = [];
   var FIN = SIN ? 5 : Math.max(0, Math.min(10, C.definitiva ? C.base : C.base - NEG + POS));
-  var BASAL = SIN ? 5 : Math.max(0, Math.min(10, C.definitiva ? C.base - (POS - NEG) : C.base));
+  var BASAL = SIN ? 5 : Math.max(0, Math.min(10, C.definitiva ? (C.iago != null ? C.iago : C.base - (POS - NEG)) : C.base));   /* (3-dic-2026) la nota base de Iago, tal cual */
   var KV = 'mi-actitud-vista:' + (C.cuenta || '') + ':' + C.t, VISTA = null; try { VISTA = REAL ? parseFloat(localStorage.getItem(KV)) : null; } catch (e) {}
   if (!SIN && C.desde == null && VISTA != null && !isNaN(VISTA)) C.desde = VISTA;
   try { if (REAL && !SIN) localStorage.setItem(KV, String(FIN)); } catch (e) {}
