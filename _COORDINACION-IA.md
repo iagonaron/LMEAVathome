@@ -20,3 +20,4 @@ Antes de subir nada: mira el último commit y deja aquí una línea EN CURSO / H
 - 3-dic-2026 18:01 · EN CURSO · Claude (conversación larga de Iago, Opus) · index.html (intro activa: no sale en semanas con las dos clases fuera) + piel/examenes/esquema-sorteo.js v22 (durante el estudio se sigue viendo el orden del sorteo con A/B). Base 61cf9c8.
 - 3-dic-2026 18:04 · HECHO · Claude (conversación larga de Iago, Opus) · commit b1938b8 vivo (intro activa fuera en semanas sin clase; sorteo visible durante el estudio, esquema-sorteo v22). Deshacer: git revert b1938b8.
 - 3-dic-2026 18:46 · EN CURSO · Claude (conversación larga de Iago, Opus) · piel/avisos/actitud/real.html + index.html (v=2026-12-03a): «Mi actitud» enseña la nota base que puso Iago (diario_actitud_extra) en vez de final − lo sumado. Base f81707d.
+- 3-dic-2026 18:50 · HECHO · Claude (conversación larga de Iago, Opus) · commit b28323c vivo (Mi actitud con la nota base de Iago). Deshacer: git revert b28323c.
