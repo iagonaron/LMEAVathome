@@ -121,7 +121,11 @@
       '#lm-exr.iv.llamando .lienzo{padding:0;background:transparent}#lm-exr .iv-ej{width:100%;height:100%;box-sizing:border-box;border:4px solid var(--acc);border-radius:12px;background:#fff;padding:1.2vh 1.2vw;display:flex}' +
       '#lm-exr .iv-ej img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-select:none;user-select:none}' +
       '#lm-exr .iv-ini{margin:auto;text-align:center;color:#0b1320}#lm-exr .iv-ini b{display:block;font:900 54px/1.1 "Helvetica Neue",Arial,sans-serif}#lm-exr .iv-ini b span{color:var(--acc)}' +
-      '#lm-exr .iv-ini small{display:block;margin-top:10px;font:800 13px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;color:#6b7280}';
+      '#lm-exr .iv-ini small{display:block;margin-top:10px;font:800 13px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;color:#6b7280}' +
+      /* (3-dic-2026) referencia tonal: «Tiempo en pausa» en el reloj, en azul y latiendo */
+      '#lm-exr .reloj.rt span{color:#5b9dff!important}#lm-exr .reloj.rt b{color:#5b9dff!important;animation:lmRtLat 1.6s ease-in-out infinite}' +
+      '#lm-exr .rmini.rt{background:#1d4ed8}#lm-exr .velo .rt-pie{font-size:15px;opacity:.7}#lm-exr .velo p b{color:#5b9dff}' +
+      '@keyframes lmRtLat{0%,100%{opacity:1}50%{opacity:.45}}#lm-exr .rt-info{margin-top:10px;font:700 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:#8b97c4;text-align:center}';
     document.head.appendChild(st);
   }
 
@@ -242,6 +246,8 @@
     document.body.appendChild(raiz); S.raiz = raiz; document.documentElement.classList.add('lm-exr-on');
     raiz.querySelector('.x').onclick = cerrar;
     raiz.querySelector('.b-sor').onclick = sortear;
+    /* (3-dic-2026) aviso discreto de la referencia tonal del estudio (para saber antes de empezar qué tonalidad sonará) */
+    if (gp && !iv) { try { var rti = refTonal(d), li = raiz.querySelector('.lista'); if (li) li.appendChild(el('div', 'rt-info', rti ? '♪ Referencia tonal a los 2:30 · ' + esc(rti.nombre) : 'Sin referencia tonal: el material no trae la tonalidad')); } catch (e) {} }
     raiz.querySelector('.b-est').onclick = iv ? empezarIv : estudio;
     if (iv) { raiz.querySelector('.iv-sig').onclick = siguiente; raiz.querySelector('.iv-lista').onclick = function () { S.raiz.classList.remove('llamando'); S.llamando = -1; pintaLista(); res('Pulsa EMPEZAR para seguir desde el primero'); }; }
     raiz.querySelector('.b-sig').onclick = siguiente;
@@ -653,6 +659,67 @@
       pinta();
     });
   }
+  /* ---------- (3-dic-2026, Iago) REFERENCIA TONAL A MITAD DEL ESTUDIO (ritmo entonado GP) ----------
+     «a los 2 minutos y medio… 15 segundos en el medio en el que suenen los acordes tonales, la escala, el arpegio… y luego cada
+      30 segundos que toques la tónica, que dure 3 segundos… el tiempo de estudio se va a 5:15 con los 15 del medio… es como que el
+      tiempo está congelado. Tiempo en pausa, y que lo ponga en pantalla, para que los alumnos no piensen que les estamos robando
+      tiempo». Tónica (3 s) cuando quedan 2:00, 1:30, 1:00, 0:30 y 0:00, sin sumar tiempo. La tonalidad sale del propio material
+      (la previa de escala y arpegio que ya trae); si no se encuentra, el estudio va como siempre (5:00 sin referencia). */
+  var RT_PC = { 'do': 0, 're': 2, 'mi': 4, 'fa': 5, 'sol': 7, 'la': 9, 'si': 11, 'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11 };
+  var RT_NOM = ['Do', 'Re♭', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+  function rtLee(txt) {
+    var s = String(txt || '').trim(), m, pc, alt, menor;
+    if ((m = s.match(/(?:^|[^a-záéíóúñ])(do|re|mi|fa|sol|la|si)\s*(♯|♭|#|b|sostenido|bemol)?\s+(mayor|menor)/i))) { pc = RT_PC[m[1].toLowerCase()]; alt = m[2]; menor = /menor/i.test(m[3]); }
+    else if ((m = s.match(/^([A-Ga-g])(b|#|♭|♯)?\s*(mayor|menor|major|minor|m)?$/))) { pc = RT_PC[m[1].toLowerCase()]; alt = m[2]; menor = /^(menor|minor|m)$/.test(m[3] || ''); }
+    else if ((m = s.match(/(?:^|[^A-Za-z])([A-G])(b|#|♭|♯)?\s+(mayor|menor)/))) { pc = RT_PC[m[1].toLowerCase()]; alt = m[2]; menor = /menor/i.test(m[3]); }
+    else return null;
+    if (pc == null) return null;
+    if (alt) pc = (pc + (/[#♯]|sostenido/i.test(alt) ? 1 : -1) + 12) % 12;
+    return { pc: pc, menor: menor };
+  }
+  function refTonal(d) {
+    if (!d || d.referencia === false || d.grado !== 'GP' || d.materia === 'intervalia' || d.materia === 'entonacion') return null;
+    var pv = d.previa || null, notas = ((pv && pv.notas) || []).filter(function (n) { return n && isFinite(n.midi); });
+    var mid = notas.map(function (n) { return +n.midi; }), k = null, P = (d.propuestas && d.propuestas[0]) || {};
+    [pv && pv.titulo, d.tonalidad, d.tono, d.keysig, d.armadura, d.tonica, d.titulo, P.tonalidad, P.key, P.keysig].forEach(function (f) { if (!k && f) k = rtLee(f); });
+    var t = null;
+    if (k) for (var i = 0; i < mid.length; i++) if (((mid[i] % 12) + 12) % 12 === k.pc) { t = mid[i]; break; }
+    if (t == null && mid.length) t = mid[0];
+    if (t == null && k) t = 60 + k.pc;
+    if (t == null) return null;
+    if (!k) { var pcs = mid.map(function (x) { return ((x - t) % 12 + 12) % 12; }); k = { pc: ((t % 12) + 12) % 12, menor: pcs.indexOf(3) >= 0 && pcs.indexOf(4) < 0 }; }
+    while (t > 72) t -= 12; while (t < 55) t += 12;
+    return { t: t, menor: k.menor, nombre: RT_NOM[k.pc] + (k.menor ? ' menor' : ' mayor'), notas: mid.length ? notas : null, svg: (pv && pv.svg && mid.length) ? pv.svg : '' };
+  }
+  async function rtPausa(r, vivo) {
+    var velo = S.raiz.querySelector('.velo'), reloj = S.raiz.querySelector('.reloj'), sp = reloj.querySelector('span'), mini = S.raiz.querySelector('.rmini');
+    var corta = function () { return !vivo() || S.finYa; }, ini = Date.now();
+    reloj.classList.add('rt'); sp.textContent = 'TIEMPO EN PAUSA'; mini.classList.add('rt');
+    velo.innerHTML = '<h2>⏸ Tiempo en pausa</h2><p>Escucha la tonalidad · <b>' + esc(r.nombre) + '</b> · acordes, escala y arpegio</p>' +
+      (r.svg ? '<div class="pv">' + r.svg + '</div>' : '') + '<p class="rt-pie">Luego el reloj sigue donde estaba · la tónica sonará cada 30 segundos</p>';
+    velo.classList.add('on');
+    if (!PIANO) await piano();
+    try { if (AC && AC.state !== 'running') await AC.resume(); } catch (e) {}
+    await espera(900);
+    var t = r.t, tr = r.menor ? 3 : 4, sx = r.menor ? 8 : 9;
+    var acordes = [[t - 12, t, t + tr, t + 7], [t - 7, t, t + 5, t + sx], [t - 5, t - 1, t + 2, t + 7], [t - 12, t, t + tr, t + 7]];
+    for (var a = 0; a < acordes.length && !corta(); a++) { acordes[a].forEach(function (m) { nota(m, a === acordes.length - 1 ? 1.5 : 1.0, 0.3); }); await espera(a === acordes.length - 1 ? 1500 : 1050); }
+    if (!corta()) await espera(400);
+    var ns = r.notas, conId = !!ns;
+    if (!ns) { var esc8 = r.menor ? [0, 2, 3, 5, 7, 8, 11, 12] : [0, 2, 4, 5, 7, 9, 11, 12], arp = [0, tr, 7, 12, 7, tr, 0];
+      ns = esc8.concat(esc8.slice(0, 7).reverse()).map(function (x) { return { midi: t + x, g: 0 }; }).concat(arp.map(function (x) { return { midi: t + x, g: 1 }; })); }
+    var paso = ns.length > 24 ? 0.34 : 0.42;
+    for (var i = 0; i < ns.length && !corta(); i++) {
+      var n = ns[i], ult = i === ns.length - 1, sg = ult || ns[i + 1].g == null || n.g == null, cambia = !ult && (sg ? (ns[i + 1].midi === n.midi || Math.abs(ns[i + 1].midi - n.midi) >= 7) : ns[i + 1].g !== n.g), dur = ult ? 1.2 : cambia ? paso + 0.35 : paso;
+      var g = conId && n.id != null ? velo.querySelector('#vf-' + n.id) : null, acc = getComputedStyle(S.raiz).getPropertyValue('--acc') || '#22c55e';
+      if (g) { g.style.fill = acc; g.querySelectorAll('path,rect').forEach(function (x) { x.style.fill = acc; x.style.stroke = acc; }); }
+      nota(n.midi, (cambia ? paso : dur) * 0.95, 0.3); await espera(dur * 1000);
+      if (g) { g.style.fill = ''; g.querySelectorAll('path,rect').forEach(function (x) { x.style.fill = ''; x.style.stroke = ''; }); }
+    }
+    if (!corta()) await espera(600);
+    while (!corta() && Date.now() - ini < 15000) await espera(200);   /* «unos 15 segundos»: el reloj se va a 5:15 justos */
+    velo.classList.remove('on'); velo.innerHTML = ''; reloj.classList.remove('rt'); sp.textContent = 'ESTUDIO'; mini.classList.remove('rt');
+  }
   function estudio() {
     /* (7-nov-2026, 19:00, Iago) «en grado profesional simplemente estructura, sorteo y temporizador… puedes darle la vuelta a la
        hoja… Y ritmo elemental también»: el ritmo y el ritmo entonado, sin previa (la escala y el arpegio se quedan en el material,
@@ -691,6 +758,8 @@
       S.finYa = false;
       var reloj = S.raiz.querySelector('.reloj'), b = reloj.querySelector('b'), fin = Date.now() + (d.estudio || ESTUDIO) * 1000;
       var cortesia = Math.max(0, (d.estudio || ESTUDIO) - 300), avisado = false, pausaDesde = 0; S.pausa = false;
+      var RT = refTonal(d), rtHecha = false, rtTon = {}, RT_MITAD = Math.round(Math.min(300, d.estudio || ESTUDIO) / 2);   /* (3-dic-2026) referencia tonal */
+      if (RT) piano();
       while (vivo()) {
         /* (17:02, Iago) pulsar el reloj lo PAUSA (y otra vez, sigue); ya no lo pone a cero */
         if (S.pausa) { if (!pausaDesde) { pausaDesde = Date.now(); reloj.classList.add('pausa'); mini.classList.add('pausa'); } await espera(200); continue; }
@@ -700,9 +769,14 @@
         if (cortesia > 0) { if (q > 300) {} else if (!avisado) { avisado = true; if (!sfx('inicio', 0.9)) { tono(88, 0.12, 0.28); setTimeout(function () { tono(88, 0.14, 0.28); }, 170); } } }
         var txt = Math.floor(q / 60) + ':' + ('0' + (q % 60)).slice(-2), cl = q === 0 ? ' rojo' : q <= 60 ? ' ambar' : '';
         b.textContent = txt; reloj.className = 'reloj' + cl; mini.textContent = txt; mini.className = 'rmini' + cl;
-        if (q === 0) break; await espera(250);
+        if (q === 0) break;
+        /* (3-dic-2026) a los 2:30: tiempo en pausa con acordes, escala y arpegio (el reloj no corre); después, la tónica cada 30 s */
+        if (RT && !rtHecha && !S.pausa && q <= RT_MITAD) { rtHecha = true; var t0 = Date.now(); await rtPausa(RT, vivo); if (!vivo()) return; fin += Date.now() - t0; continue; }
+        if (RT && rtHecha) [RT_MITAD - 30, RT_MITAD - 60, RT_MITAD - 90, RT_MITAD - 120].forEach(function (k) { if (k > 0 && q <= k && !rtTon[k]) { rtTon[k] = true; if (q > k - 3) nota(RT.t, 3, 0.3); } });
+        await espera(250);
       }
       if (!vivo()) return;
+      if (RT && rtHecha && !S.finYa) nota(RT.t, 3, 0.3);   /* (3-dic-2026) y la tónica también al acabar (0:00) */
       if (!sfx('fin', 0.35)) { tono(72, 0.3, 0.12); setTimeout(function () { tono(67, 0.5, 0.12); }, 250); }   /* (9-nov-2026, Iago en el aula) «el sonido de cuando se acaba el tiempo de estudio es un poquito fuerte»: 0.8 → 0.35 */
       if (par) { par.style.opacity = '0'; await espera(1800); if (!vivo()) return; S.raiz.classList.remove('conpartitura'); }
       else await espera(1500);
@@ -840,5 +914,5 @@
     }
   }
 
-  window.LMExamenRitmo = { abrir: abrir, cerrar: cerrar, clase: clase, version: 19 };
+  window.LMExamenRitmo = { abrir: abrir, cerrar: cerrar, clase: clase, version: 20 };
 })();
