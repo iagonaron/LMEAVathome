@@ -1,0 +1,10 @@
+{
+  "nota": "(3-dic-2026, Iago) Títulos de las 10 preguntas del examen de teoría de cada grupo, para la lupa de «Mis resultados» (piel/mr-desglose.js). Solo el tipo de ejercicio, nunca el enunciado. Sale de EXÁMENES/<grado>/<T>/<curso>/IMPRIMIR/teoria.json.",
+  "curso": "2026-27",
+  "1T": {
+    "2GpC": ["Índice acústico", "Modos", "Compases PRO · elegir", "Serie armónica", "Dodecafonismo · identifica", "Nuevas grafías", "Cadencias", "Intervalos · construir", "Dodecafonismo · completa", "Acordes · construir"],
+    "2GpF": ["Índice acústico", "Modos", "Compases PRO · elegir", "Serie armónica", "Dodecafonismo · identifica", "Nuevas grafías", "Cadencias", "Intervalos · construir", "Dodecafonismo · completa", "Acordes · construir"],
+    "4A": ["Acordes (identificar + construir)", "Escalas menores", "Armadura → tonalidad", "Tonalidad → armadura", "Construir intervalo", "Inversión de acordes · construir", "Semitonos (identificar + construir)", "Enarmonías", "Escalas mayores", "Señalar el grado pedido"],
+    "4B": ["Acordes (identificar + construir)", "Escalas menores", "Armadura → tonalidad", "Tonalidad → armadura", "Construir intervalo", "Inversión de acordes · construir", "Semitonos (identificar + construir)", "Enarmonías", "Escalas mayores", "Señalar el grado pedido"]
+  }
+}
