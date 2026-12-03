@@ -255,10 +255,14 @@
     if (libros) barra.appendChild(cuadro('lm-ic-libros', 'book', 'Libros del aula', function (b) {
       abrirMenu(b, LIBROS.map(function (l) { return { t: l[1], fn: function () { abrirLibro(l[0]); } }; }));
     }, true));
-    if (intros.length || resR || exmOpsRitmo().length) barra.appendChild(cuadro('lm-ic-ritmo', 'metronomo', GP ? 'Ritmo entonado · intro activa y resultados' : 'Ritmo · intro activa y resultados', function (b) {
+    if (intros.length || resR || exmOpsRitmo().length) barra.appendChild(cuadro('lm-ic-ritmo', 'metronomo', exmOpsRitmo().length ? (GP ? 'Examen de ritmo entonado y resultados' : 'Examen de ritmo y resultados') : GP ? 'Ritmo entonado · intro activa y resultados' : 'Ritmo · intro activa y resultados', function (b) {
       var ops = exmOpsRitmo();   /* (6-nov-2026) semana de exámenes: «Examen de ritmo entonado» arriba */
-      var ins = qa('#ri-mini .da-btn');
-      if (ins.length) ins.forEach(function (x) {
+      /* (3-dic-2026, Iago en el aula) «lo de ver intro 2.1 y lecciones a evaluar no tiene ningún sentido. Es una semana en la que
+         solo vamos a hacer examen»: en semana de exámenes el metrónomo solo ofrece el examen (y Resultados), como el diapasón. */
+      var soloEx = ops.length > 0;
+      var ins = soloEx ? [] : qa('#ri-mini .da-btn');
+      if (soloEx) {}
+      else if (ins.length) ins.forEach(function (x) {
         var carta = x.getAttribute('data-carta') || '', tit = x.getAttribute('title') || '';
         var nombre = (tit.split(' — ')[1] || '').replace(/ · solo profesor$/, '');
         var curso = ins.length > 1 ? (tit.split(' · ')[0] || '') : '';
@@ -266,7 +270,7 @@
       });
       else ops.push({ t: 'Sin intro activa esta semana', off: true });
       /* (20-nov 15:54, Iago) tercera opción: las lecciones a evaluar, sin pasar por la escaleta */
-      try { var LD = window.LMLibroDigital, ev = (LD && LD.aEvaluar) ? LD.aEvaluar() : [];   /* (17:24) siempre, con selector */
+      if (!soloEx) try { var LD = window.LMLibroDigital, ev = (LD && LD.aEvaluar) ? LD.aEvaluar() : [];   /* (17:24) siempre, con selector */
         /* (26-nov-2026, Iago) «yo quiero que solo aparezcan las [lecciones] que están activas y que me deje pasar de una a la siguiente»:
            con lecciones de la escaleta de hoy, se abren DIRECTAMENTE (botones Lección N abajo para pasar de una a otra); el selector
            de todas queda como «Elegir otras lecciones». Sin lecciones detectadas, el selector como antes. */

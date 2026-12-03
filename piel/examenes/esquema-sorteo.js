@@ -691,6 +691,9 @@
     while (t > 72) t -= 12; while (t < 55) t += 12;
     return { t: t, menor: k.menor, nombre: RT_NOM[k.pc] + (k.menor ? ' menor' : ' mayor'), notas: mid.length ? notas : null, svg: (pv && pv.svg && mid.length) ? pv.svg : '' };
   }
+  /* (3-dic-2026, 17:34, Iago) «el primer acorde no suena del todo porque mi altavoz Bluetooth tarda en activarse… un sonidito
+     previo, un segundo antes, y también antes de cada tónica… con el pretexto de espabilar al Bluetooth»: toc-toc suave, sin altura */
+  function rtDespierta() { ruido(0, 0.07, 2600, 0.22, 2); ruido(0.14, 0.07, 2000, 0.18, 2); }
   async function rtPausa(r, vivo) {
     var velo = S.raiz.querySelector('.velo'), reloj = S.raiz.querySelector('.reloj'), sp = reloj.querySelector('span'), mini = S.raiz.querySelector('.rmini');
     var corta = function () { return !vivo() || S.finYa; }, ini = Date.now();
@@ -700,7 +703,7 @@
     velo.classList.add('on');
     if (!PIANO) await piano();
     try { if (AC && AC.state !== 'running') await AC.resume(); } catch (e) {}
-    await espera(900);
+    await espera(300); rtDespierta(); await espera(1000);   /* el toc-toc, un segundo antes del primer acorde */
     var t = r.t, tr = r.menor ? 3 : 4, sx = r.menor ? 8 : 9;
     var acordes = [[t - 12, t, t + tr, t + 7], [t - 7, t, t + 5, t + sx], [t - 5, t - 1, t + 2, t + 7], [t - 12, t, t + tr, t + 7]];
     for (var a = 0; a < acordes.length && !corta(); a++) { acordes[a].forEach(function (m) { nota(m, a === acordes.length - 1 ? 1.5 : 1.0, 0.3); }); await espera(a === acordes.length - 1 ? 1500 : 1050); }
@@ -758,7 +761,7 @@
       S.finYa = false;
       var reloj = S.raiz.querySelector('.reloj'), b = reloj.querySelector('b'), fin = Date.now() + (d.estudio || ESTUDIO) * 1000;
       var cortesia = Math.max(0, (d.estudio || ESTUDIO) - 300), avisado = false, pausaDesde = 0; S.pausa = false;
-      var RT = refTonal(d), rtHecha = false, rtTon = {}, RT_MITAD = Math.round(Math.min(300, d.estudio || ESTUDIO) / 2);   /* (3-dic-2026) referencia tonal */
+      var RT = refTonal(d), rtHecha = false, rtTon = {}, rtPre = {}, RT_MITAD = Math.round(Math.min(300, d.estudio || ESTUDIO) / 2);   /* (3-dic-2026) referencia tonal */
       if (RT) piano();
       while (vivo()) {
         /* (17:02, Iago) pulsar el reloj lo PAUSA (y otra vez, sigue); ya no lo pone a cero */
@@ -772,7 +775,9 @@
         if (q === 0) break;
         /* (3-dic-2026) a los 2:30: tiempo en pausa con acordes, escala y arpegio (el reloj no corre); después, la tónica cada 30 s */
         if (RT && !rtHecha && !S.pausa && q <= RT_MITAD) { rtHecha = true; var t0 = Date.now(); await rtPausa(RT, vivo); if (!vivo()) return; fin += Date.now() - t0; continue; }
-        if (RT && rtHecha) [RT_MITAD - 30, RT_MITAD - 60, RT_MITAD - 90, RT_MITAD - 120].forEach(function (k) { if (k > 0 && q <= k && !rtTon[k]) { rtTon[k] = true; if (q > k - 3) nota(RT.t, 3, 0.3); } });
+        if (RT && rtHecha) [RT_MITAD - 30, RT_MITAD - 60, RT_MITAD - 90, RT_MITAD - 120, 0].forEach(function (k) {
+          if (k >= 0 && q <= k + 1 && q > k && !rtPre[k] && !S.finYa) { rtPre[k] = true; rtDespierta(); }   /* toc-toc 1 s antes de cada tónica */
+          if (k > 0 && q <= k && !rtTon[k]) { rtTon[k] = true; if (q > k - 3) nota(RT.t, 3, 0.3); } });
         await espera(250);
       }
       if (!vivo()) return;
@@ -914,5 +919,5 @@
     }
   }
 
-  window.LMExamenRitmo = { abrir: abrir, cerrar: cerrar, clase: clase, version: 20 };
+  window.LMExamenRitmo = { abrir: abrir, cerrar: cerrar, clase: clase, version: 21 };
 })();
