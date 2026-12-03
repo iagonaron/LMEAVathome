@@ -178,10 +178,15 @@ body.f-sug .sug{border-color:#facc15}
 (function () {
   'use strict';
   var EST = [['EXCELENTE', '#3b82f6'], ['MUY BIEN', '#22c55e'], ['BIEN', '#eab308'], ['REGULAR', '#f59e0b'], ['MAL', '#ef4444']];
-  function banda(v) { return Math.min(5, Math.max(1, Math.ceil((v - 0.5) / 2))); }
-  function esMas(v) { return v >= 2 * banda(v) - 0.5; }
-  function etiqueta(v) { var e = EST[5 - banda(v)][0]; return esMas(v) ? e + '+' : e; }
-  function fmt(n) { return String(Math.round(n * 10) / 10).replace('.', ','); }
+  /* (3-dic-2026, Iago) cada caja abarca justo su tramo de la escala del Diario: EXCELENTE 9–10 · MUY BIEN 7–9 · BIEN 5–7 ·
+     REGULAR 3–5 · MAL 0–3 (antes las cajas partían en 8,5 / 6,5…, y un 8,57 caía en EXCELENTE aunque en el Diario es MUY BIEN). */
+  function banda(v) { v = Math.round(v * 100) / 100; return v >= 9 ? 5 : v >= 7 ? 4 : v >= 5 ? 3 : v >= 3 ? 2 : 1; }
+  function rango(b) { return b === 5 ? [9, 10.3] : b === 1 ? [0, 3] : [2 * b - 1, 2 * b + 1]; }
+  function esMas(v) { return false; }   /* (3-dic-2026) sin «+»: ya se ve la nota con sus decimales */
+  /* (3-dic-2026, Iago) la palabra y la nota con 2 decimales, igual que en su Diario y en «Mis resultados»: 9–10 EXCELENTE · 7–8 MUY BIEN ·
+     5–6 BIEN · 3–4 REGULAR · 1–2 MAL (antes, bandas centradas en los pares con «+» y un decimal). El dibujo del termómetro no cambia. */
+  function etiqueta(v) { v = Math.round(v * 100) / 100; return EST[v >= 9 ? 0 : v >= 7 ? 1 : v >= 5 ? 2 : v >= 3 ? 3 : 4][0]; }
+  function fmt(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
   /* ✕ de faltas (rojas sin justificar, azules justificadas) y texturas de portal */
   function X(cl, et) { return '<span class="x ' + cl + '"><i>✕</i>' + et + '</span>'; }
   function XS() { return '<span class="xs">' + [].slice.call(arguments).join('') + '</span>'; }
@@ -398,9 +403,11 @@ body.f-sug .sug{border-color:#facc15}
     lad.insertBefore(d, ag);
   });
   var PELS = Array.prototype.slice.call(lad.querySelectorAll('.pel'));
+  PELS.forEach(function (p) { var b = +p.dataset.b, g = rango(b), pos = function (v) { return Math.max(12, Math.min(88, (g[1] - v) / (g[1] - g[0]) * 100)) + '%'; };
+    var i = p.querySelector('i'), u = p.querySelector('u'); if (i) { i.style.top = pos(2 * b); i.style.transform = 'translateY(-50%)'; } if (u) { u.style.top = pos(2 * b - 1); u.style.bottom = 'auto'; u.style.transform = 'translateY(-50%)'; } });
   function yDe(v) {
-    v = Math.max(0, Math.min(10, v)); var b = banda(v), p = PELS[5 - b], r = p.getBoundingClientRect(), r0 = lad.getBoundingClientRect();
-    return r.top - r0.top + 3 + Math.max(0, Math.min(1, (2 * b - v + 0.5) / 2)) * (r.height - 6);
+    v = Math.max(0, Math.min(10, v)); var b = banda(v), g = rango(b), p = PELS[5 - b], r = p.getBoundingClientRect(), r0 = lad.getBoundingClientRect();
+    return r.top - r0.top + 3 + Math.max(0, Math.min(1, (g[1] - v) / (g[1] - g[0]))) * (r.height - 6);
   }
   var cards = C.f.map(function (x) {
     var o0 = x[5] || {}, d = document.createElement(o0.u ? 'a' : 'div'), col = x[0] === 'c' ? '#ef4444' : x[0] === 'f' ? '#22c55e' : '#a1a1aa', o = x[5] || {};
@@ -541,7 +548,7 @@ body.f-sug .sug{border-color:#facc15}
       if (!SIN) {
         ag.classList.remove('bote'); F.choque = 1; F.golpe = 1; setTimeout(function () { F.choque = 0; }, 3300);
         var FIN0 = Math.max(0, FIN - NP); ag.style.top = yDe(FIN0) + 'px'; cuenta(desde, FIN0, 3200);
-        setTimeout(function () { $('pieEsc').innerHTML = 'Ahora mismo: <b>' + etiqueta(FIN0) + ' (' + fmt(FIN0) + ')</b>'; }, 3300);
+        setTimeout(function () { $('pieEsc').innerHTML = 'Ahora mismo: <b>' + etiqueta(FIN0) + ' ' + fmt(FIN0) + '</b>'; }, 3300);
       }
       bal.classList.add('ve'); var esc4 = 50 / 4;   /* media barra = 4 puntos */
       $('balR').style.width = Math.min(50, NEG * esc4) + '%'; $('balV').style.width = Math.min(50, POS * esc4) + '%'; $('balM').style.left = Math.max(2, Math.min(98, 50 + BAL * esc4)) + '%';
@@ -566,7 +573,7 @@ body.f-sug .sug{border-color:#facc15}
   function anima(ms, cada, fin) { var t0 = performance.now(); (function va(now) { var q = Math.min(1, (now - t0) / ms); cada(q); if (q < 1) requestAnimationFrame(va); else if (fin) fin(); })(t0); }
   function colocado() {
     document.body.classList.add('quieto');
-    if (!SIN) { ag.classList.remove('bote'); pon(VAL); num.textContent = fmt(VAL); marca(VAL, true); $('pieEsc').innerHTML = 'Ahora mismo: <b>' + etiqueta(VAL) + ' (' + fmt(VAL) + ')</b>';
+    if (!SIN) { ag.classList.remove('bote'); pon(VAL); num.textContent = fmt(VAL); marca(VAL, true); $('pieEsc').innerHTML = 'Ahora mismo: <b>' + etiqueta(VAL) + ' ' + fmt(VAL) + '</b>';
       $('base').style.top = yDe(BASAL) + 'px'; $('baseT').textContent = (C.definitiva ? 'nota de Iago' : 'nota de Iago · ' + C.t.replace('2T', '1T').replace('3T', '2T')); $('base').style.opacity = 1; }
     cards.forEach(function (c) { c.classList.add('ve'); });
     F.neg = NEG; F.pos = POS; F.wR = NEG ? 2 + Math.min(5, NEG * 1.1) : 0; F.wV = 2 + Math.min(5, POS * 1.6); F.aR = NEG ? 1 : 0; F.aV = 1;
@@ -644,7 +651,7 @@ body.f-sug .sug{border-color:#facc15}
     ag.style.transition = 'top 1.6s cubic-bezier(.3,.9,.3,1)';
     if (SIN) { EMP += Math.max(0.35, pts); ag.style.top = yDe(5 + EMP) + 'px'; }
     else { var v0 = VAL; VAL = Math.min(10, VAL + pts); ag.style.top = yDe(VAL) + 'px'; cuenta(v0, VAL, 1500);
-      setTimeout(function () { $('pieEsc').innerHTML = 'Ahora mismo: <b>' + etiqueta(VAL) + ' (' + fmt(VAL) + ')</b>'; }, 1550); }
+      setTimeout(function () { $('pieEsc').innerHTML = 'Ahora mismo: <b>' + etiqueta(VAL) + ' ' + fmt(VAL) + '</b>'; }, 1550); }
     setTimeout(function () { ag.style.transition = ''; }, 1700);
     var m = document.createElement('div'); m.className = 'nv-mas'; m.textContent = f2c(pts); var rn = num.getBoundingClientRect();
     m.style.left = (rn.right + 8) + 'px'; m.style.top = (rn.top - 4) + 'px'; document.body.appendChild(m);

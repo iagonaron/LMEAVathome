@@ -23,3 +23,4 @@ Antes de subir nada: mira el último commit y deja aquí una línea EN CURSO / H
 - 3-dic-2026 18:50 · HECHO · Claude (conversación larga de Iago, Opus) · commit b28323c vivo (Mi actitud con la nota base de Iago). Deshacer: git revert b28323c.
 - 3-dic-2026 21:08 · EN CURSO · Claude (conversación larga de Iago, Opus) · Mis resultados: lupa del examen de teoría y dictado (piel/mr-desglose.js en GE + <script> en index.html; RPC suite_mi_desglose_examen). Base fc49931.
 - 3-dic-2026 21:23 · HECHO · Claude (conversación larga de Iago, Opus) · commit f577223 vivo (Mis resultados: lupa del examen de teoría y dictado). Deshacer: git revert f577223.
+- 3-dic-2026 22:16 · EN CURSO · Claude (conversación larga de Iago, Opus) · actitud = palabra + nota con 2 decimales y escala del Diario (index.html + piel/avisos/actitud/real.html). Base a0248de.
