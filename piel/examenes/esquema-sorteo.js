@@ -125,6 +125,10 @@
       /* (3-dic-2026) referencia tonal: «Tiempo en pausa» en el reloj, en azul y latiendo */
       '#lm-exr .reloj.rt span{color:#5b9dff!important}#lm-exr .reloj.rt b{color:#5b9dff!important;animation:lmRtLat 1.6s ease-in-out infinite}' +
       '#lm-exr .rmini.rt{background:#1d4ed8}#lm-exr .velo .rt-pie{font-size:15px;opacity:.7}#lm-exr .velo p b{color:#5b9dff}' +
+      /* (3-dic-2026, 18:00, Iago en el examen) «durante el tiempo de estudio quiero que se siga viendo el orden de los alumnos y a quién le ha tocado qué ejercicio»: la lista del sorteo se queda y el reloj va debajo, más pequeño */
+      '#lm-exr.estudiando .lista{display:flex}#lm-exr.estudiando .lista .bts,#lm-exr.estudiando .lista .res,#lm-exr.estudiando .lista .rt-info{display:none}' +
+      '#lm-exr.estudiando .reloj{flex:0 0 auto;gap:2px;margin-top:10px;padding-top:10px;border-top:1px solid #1e2a52}#lm-exr.estudiando .reloj b{font-size:68px;line-height:1}' +
+      '#lm-exr.estudiando .reloj .b-fin{margin-top:4px}' +
       '@keyframes lmRtLat{0%,100%{opacity:1}50%{opacity:.45}}#lm-exr .rt-info{margin-top:10px;font:700 13px/1.3 "Helvetica Neue",Arial,sans-serif;color:#8b97c4;text-align:center}';
     document.head.appendChild(st);
   }
@@ -919,5 +923,5 @@
     }
   }
 
-  window.LMExamenRitmo = { abrir: abrir, cerrar: cerrar, clase: clase, version: 21 };
+  window.LMExamenRitmo = { abrir: abrir, cerrar: cerrar, clase: clase, version: 22 };
 })();
