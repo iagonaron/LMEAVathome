@@ -1373,8 +1373,8 @@
   }
   /* (15-oct-2026, noche, Iago) LISTA DE MOROSOS MÁS ESTRECHA, CON EL PRIMER APELLIDO ENTERO («más estrechos, primer
      apellido entero»): la lista mide 360 px (portal.css) y, si un nombre no cabe en su línea, se abrevian los demás
-     apellidos de atrás hacia delante, solo los que hagan falta, y nunca el primero («Margarita Fernández de Navarrete
-     López» → «Margarita Fernández de N. L.»). Los nombres compuestos frecuentes («María José»…) se dejan enteros. El
+     apellidos de atrás hacia delante, solo los que hagan falta, y nunca el primero («Ana Pérez de Castro
+      Ruiz» → «Ana Pérez de C. R.»). Los nombres compuestos frecuentes («José Luis»…) se dejan enteros. El
      nombre entero sigue en el «title». Para quitarlo: borrar este bloque y su llamada en pintarPanelMorosos. */
   var MOR_PART = /^(de|del|la|las|los|y|e|da|das|do|dos|van|von|di|du|le|i)$/i;
   var MOR_NOMBRE2 = /^(jos[ée]|jes[úu]s|luis|luisa|carlos|[áa]ngel|antonio|manuel|pablo|elena|isabel|teresa|carmen|pilar|dolores|mar[íi]a|ana|eugenia|victoria|andr[ée]s|fernando|javier|miguel|ignacio|alberto|ram[óo]n|rosa|paula|sof[íi]a|luc[íi]a)$/i;
