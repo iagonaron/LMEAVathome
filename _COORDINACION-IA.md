@@ -27,3 +27,4 @@ Antes de subir nada: mira el último commit y deja aquí una línea EN CURSO / H
 - 3-dic-2026 22:19 · HECHO · Claude (conversación larga de Iago, Opus) · commit ae001bf vivo (actitud = palabra + nota con 2 decimales). Deshacer: git revert ae001bf.
 - 4-dic-2026 12:41 · EN CURSO · Claude (conversación larga de Iago, Opus) · Mis resultados: rótulo «no entregada» y aspa en la gráfica en las fichas con 0 por no entregar en plazo (index.html, solo presentación). Base 325e50c.
 - 4-dic-2026 12:43 · HECHO · Claude (conversación larga de Iago, Opus) · commit f194868 vivo (Mis resultados: «no entregada» en fichas con 0 por no entregar; las de papel saldrán cuando la RPC traiga no_entrego). Deshacer: git revert f194868.
+- 4-dic-2026 14:30 · EN CURSO · Claude (conversación larga de Iago, Opus) · Política de privacidad v2 (politica-privacidad.html) + aviso único aviso-privacidad-v2.js (index.html +1 línea). Base ea6d601.
