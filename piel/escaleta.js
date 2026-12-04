@@ -1538,7 +1538,7 @@
     var w = el.scrollWidth, lim = W.innerWidth * 0.9;
     if (w > lim) el.style.fontSize = Math.max(48, Math.floor(max * lim / w)) + 'px';
   }
-  /* (30-oct-2026, Iago: «cuando en la pantalla pone dictado en el grupo cuarto B, que Siro y Álex se sienten separados para hacer
+  /* (30-oct-2026, Iago: «cuando en la pantalla pone dictado en el grupo cuarto B, que dos alumnos se sienten separados para hacer
      el dictado. Para que no se me olvide y lo vean ellos») NOTAS FIJAS EN EL CARTEL: por grupo y tipo de actividad, en la línea de
      la nota del cartel (junto a la nota del apartado, si la hay). Para quitar una: borrarla de esta lista. */
   var NOTAS_FIJAS = [
