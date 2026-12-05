@@ -13,6 +13,11 @@
 (function () {
   'use strict';
   if (window.__lmPulso) return; window.__lmPulso = 1;
+  /* (5-dic-2026, Iago, protección de datos) SOLO EL TOTAL DEL GRUPO. Se retira la lista individual (quién ha hecho qué), el número de
+     novedades, el «No salir en el Pulso» (ya no sale nadie) y el vídeo que la explicaba. Queda lo que el grupo lleva trabajado por libre
+     en el trimestre y en la semana, sin nombres. El servidor ya no envía las entradas individuales. Solo consulta al abrirlo (antes,
+     cada 3 min). Deshacer: SOLO_GRUPO = false (y en el servidor, DESHACER-5-dic-2026-carrusel-individual-y-pulso.sql). */
+  var SOLO_GRUPO = true;
   var SBU = 'https://woiptkyrxkbpnvioypit.supabase.co';
   var SBK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXB0a3lyeGticG52aW95cGl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0NzI2ODYsImV4cCI6MjA5MjA0ODY4Nn0.B2nKgj5rD0rkdLeMIrd9KgD8lUPWsBT4Y7aCtmnvbjA';
   var GP = /(^|\.)gp\.lmathome\.es$/i.test(location.hostname) || /lmpro/i.test(location.pathname) || /__lmGP/.test(document.documentElement.className);
@@ -92,7 +97,7 @@
      lo decodifica fluido por hardware, 1080p30 en la pantalla del aula (Chrome 94). Se abre en una ventana grande encima del portal. */
   var VBASE = 'https://ge.lmathome.es/piel/pulso/', VNOM = 'pulso-' + (GP ? 'gp' : 'ge'), VMAN = null, VBLOB = null, VIDEO_OK = false, viendoVideo = false;
   try { fetch(VBASE + VNOM + '.json?nc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (m) { if (m && m.trozos && m.trozos.length) { VMAN = m; VIDEO_OK = true; if (abierto) pintar(); } }).catch(function () {}); } catch (e) {}
+    .then(function (m) { if (!SOLO_GRUPO && m && m.trozos && m.trozos.length) { VMAN = m; VIDEO_OK = true; if (abierto) pintar(); } }).catch(function () {}); } catch (e) {}
   function cerrarVideo() { var o = document.getElementById('lm-pulso-vid'); if (!o) return; var v = o.querySelector('video'); try { v.pause(); } catch (e) {} o.remove(); }
   function verVideo() {
     if (!VMAN || document.getElementById('lm-pulso-vid')) return;
@@ -251,6 +256,7 @@
       '#lm-pulso.sC .lp-sellog{width:84px;height:84px;right:-42px;top:50%;margin-top:-42px;opacity:.45}' +
       '#lm-pulso .lp-pv{width:50px;flex:none;text-align:center;font:700 9.5px/1.15 system-ui,sans-serif;color:#94a3b8;border:1px dashed rgba(148,163,184,.45);border-radius:6px;padding:4px 2px}' +
       '#lm-pulso .lp-eq{margin:0 14px 10px;padding:10px 12px;border-radius:12px;border:1.5px solid ' + AC + '66;background:' + AC + '14;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}' +
+      '#lm-pulso .lp-sem{margin:0 14px 10px;padding:9px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#cbd5e1}#lm-pulso .lp-sem b{font:800 16px/1 system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}' +
       '#lm-pulso .lp-eq-b{position:relative;z-index:1;margin-top:4px;font:800 12.5px/1.2 system-ui,sans-serif;color:' + AC + ';white-space:nowrap}' +
       '#lm-pulso .lp-eq-r{position:relative;display:flex;flex-direction:column;align-items:center;padding:2px 2px 0}' +
       '#lm-pulso .lp-eq-p{position:absolute;left:0;top:-8px;width:100%;height:42px;z-index:0;pointer-events:none;overflow:visible}' +   /* 19-nov 16:08: del ancho de «¡Menudo equipazo!» */
@@ -312,7 +318,7 @@
       if (cs.borderRadius && b.style.borderRadius !== cs.borderRadius) b.style.borderRadius = cs.borderRadius; }
     contador();
   }
-  function nuevos() { return D && D.entradas ? grupos(expande(D.entradas)).filter(function (g) { return g.nuevo && !g.yo; }).length : 0; }
+  function nuevos() { return !SOLO_GRUPO && D && D.entradas ? grupos(expande(D.entradas)).filter(function (g) { return g.nuevo && !g.yo; }).length : 0; }
   function contador() {
     var b = document.getElementById('lm-pulso-btn'); if (!b) return;
     var n = abierto ? 0 : nuevos(), el = b.querySelector('.lp-nb');
@@ -388,7 +394,7 @@
   }
   function abrir() {
     var m = caja(); abierto = true; ajustes = false; pintar(); m.hidden = false; colocar(); contador();
-    var s = cuenta(); if (s) rpc('suite_pulso_ajuste', { p_cuenta_id: s.id, p_visto: true });
+    var s = cuenta(); if (s && !SOLO_GRUPO) rpc('suite_pulso_ajuste', { p_cuenta_id: s.id, p_visto: true });
     cargar();
   }
   function cerrar() {
@@ -402,9 +408,9 @@
     var h = '<div class="lp-h"><div><div class="lp-t">Pulso de este grupo' + (D && D.grupo ? ' · <b>' + esc(D.grupo) + '</b>' : '') + '</div>' +
       '</div>' +   /* (20-nov 12:25, Iago) sin subtítulo: era redundante con la frase del total */
       '<div class="lp-bts">' + (VIDEO_OK ? '<button type="button" class="lp-vid" title="Cómo funciona el Pulso">▶ Ver vídeo</button>' : '') +
-      '<button type="button" class="lp-cfg" title="Ajustes del Pulso" aria-label="Ajustes">' + GEAR + '</button>' +
+      (SOLO_GRUPO ? '' : '<button type="button" class="lp-cfg" title="Ajustes del Pulso" aria-label="Ajustes">' + GEAR + '</button>') +
       '<button type="button" class="lp-x" title="Cerrar" aria-label="Cerrar">✕</button></div></div>';
-    if (ajustes) {
+    if (ajustes && !SOLO_GRUPO) {
       var oc = D && D.oculto;
       h += '<div class="lp-aj">' + (oc ? 'Ahora <b>no sales</b> en el Pulso de tu grupo. Tu trabajo por libre cuenta igual en tu actitud.'
                                       : 'Si prefieres, puedes <b>no salir</b> en el Pulso de tu grupo. Tu trabajo por libre cuenta igual en tu actitud.') +
@@ -418,16 +424,19 @@
            '<div class="lp-eq-r"><svg class="lp-eq-p" viewBox="0 0 80 24" preserveAspectRatio="none" aria-hidden="true"><path class="b" d="M1 12h33l2.5-8 4.5 16 3.5-12 2 4h33"/><path class="t" pathLength="100" d="M1 12h33l2.5-8 4.5 16 3.5-12 2 4h33"/></svg>' +
            '<div class="lp-eq-n">' + (hh ? hh + '<small> h </small>' : '') + (hh && !mm ? '' : mm + '<small> min</small>') + '</div>' +
            '<div class="lp-eq-b">¡Menudo equipazo!</div></div></div>';
+      if (SOLO_GRUPO && D.grupo_min_semana != null) { var sm = Number(D.grupo_min_semana) || 0, sh = Math.floor(sm / 60), sr = sm % 60;
+        h += '<div class="lp-sem"><span>Esta semana</span><b>' + (sh ? sh + ' h ' : '') + (sh && !sr ? '' : sr + ' min') + '</b></div>'; }
     }
-    if (!g) h += '<div class="lp-list"><div class="lp-vacio">Cargando…</div></div>';
+    if (SOLO_GRUPO) { if (!D) h += '<div class="lp-list"><div class="lp-vacio">Cargando…</div></div>'; }
+    else if (!g) h += '<div class="lp-list"><div class="lp-vacio">Cargando…</div></div>';
     else if (!g.length) h += '<div class="lp-list"><div class="lp-vacio">Esta semana todavía no hay actividad por libre en tu grupo.<br>¿Empiezas tú? Lo que hagas por tu cuenta aparecerá aquí.</div></div>';
     else h += '<div class="lp-list">' + g.slice(0, 25).map(fila).join('') + '</div>';
     }
-    h += '<div class="lp-pie">Con sello: ya lo ha validado Iago y ha sumado. «Por validar»: aún sin revisar.</div>';
+    h += SOLO_GRUPO ? '<div class="lp-pie">Lo que haces por libre también suma aquí.</div>' : '<div class="lp-pie">Con sello: ya lo ha validado Iago y ha sumado. «Por validar»: aún sin revisar.</div>';
     m.innerHTML = h;
     m.querySelector('.lp-x').addEventListener('click', cerrar);
     var bv = m.querySelector('.lp-vid'); if (bv) bv.addEventListener('click', verVideo);
-    m.querySelector('.lp-cfg').addEventListener('click', function () { ajustes = !ajustes; pintar(); });
+    var bc = m.querySelector('.lp-cfg'); if (bc) bc.addEventListener('click', function () { ajustes = !ajustes; pintar(); });
     var oc = m.querySelector('.lp-oc'); if (oc) oc.addEventListener('click', function () {
       var s = cuenta(); if (!s) return; oc.disabled = true;
       rpc('suite_pulso_ajuste', { p_cuenta_id: s.id, p_ocultar: !(D && D.oculto) }).then(function (r) { if (r && r.ok && D) D.oculto = r.oculto; pintar(); });
@@ -472,8 +481,9 @@
   }
 
   function arrancar() {
-    boton(); cargar();
+    boton(); if (!SOLO_GRUPO) cargar();
     setInterval(boton, 1500);
+    if (SOLO_GRUPO) return;   /* solo se consulta al abrirlo */
     setInterval(function () { if (!document.hidden) cargar(); }, 180000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) cargar(); });
   }

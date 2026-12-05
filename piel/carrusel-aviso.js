@@ -24,6 +24,11 @@
   /* (20-nov-2026 20:36, Iago) en GP el botón ya lo ven todos, con «Disponible a partir del martes 24 a las 20:00»; se abre solo
      a esa hora (ABRE). Deshacer: false (entonces solo lo ve el Protester) */
   var GP_PUBLICO = true;
+  /* (5-dic-2026, Iago, protección de datos) SOLO PARTIDA INDIVIDUAL. Se retira el multijugador: anunciar partida, partidas anunciadas,
+     «Me apunto», franja junto al «?», número en el botón, avisos de partida, ventana de clase y el vídeo. El botón abre una ventana con
+     «Iniciar partida» (tú con 7 compositores) y tu avatar con «Personalizar». Ya no se pide la lista de partidas cada minuto.
+     Deshacer: INDIVIDUAL = false (y en el servidor, DESHACER-5-dic-2026-carrusel-individual-y-pulso.sql). */
+  var INDIVIDUAL = true, ABIERTO_DE = '';
   var SBU = 'https://woiptkyrxkbpnvioypit.supabase.co';
   var SBK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvaXB0a3lyeGticG52aW95cGl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0NzI2ODYsImV4cCI6MjA5MjA0ODY4Nn0.B2nKgj5rD0rkdLeMIrd9KgD8lUPWsBT4Y7aCtmnvbjA';
   var URL_CARR = GP ? 'https://predict.gp.lmathome.es/carrusel-online/' : 'https://predict.ge.lmathome.es/carrusel-online/';
@@ -42,7 +47,7 @@
   /* (21-nov-2026, Iago) el vídeo nuevo de GP es como las intros de Teoría (página viva a pantalla completa). Hasta que lo revise
      y diga «Publica el vídeo del carrusel GP», solo lo ven sus cuentas Tester/Protester. Deshacer: VIDEO_URL de GP = '' */
   var VIDEO_PRUEBA = false;   /* (21-nov 09:38, Iago) el vídeo se activa con todo lo demás, después de su clase del martes */
-  function videoVisible() { return !!VIDEO_URL && (!VIDEO_PRUEBA || esTester()); }
+  function videoVisible() { return !INDIVIDUAL && !!VIDEO_URL && (!VIDEO_PRUEBA || esTester()); }
   function abreVideo() {   /* a pantalla completa, como abrirVideo de Teoría PRO */
     if (document.getElementById('lm-carr-vid')) return;
     if (/\.mp4(\?|$)/i.test(VIDEO_URL)) return abreMp4();
@@ -112,9 +117,10 @@
   }
   async function lista() {
     var c = cuenta(); if (!c) return null;
+    if (INDIVIDUAL && ABIERTO === true && ABIERTO_DE === c.id) return [];
     try {
       var r = await fetch(SBU + '/rest/v1/rpc/suite_cr_lista', { method: 'POST', headers: { 'apikey': SBK, 'Authorization': 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_cuenta: c.id }) });
-      if (!r.ok) return null; var j = await r.json(); if (j && j.ok && typeof j.abierto === 'boolean') ABIERTO = j.abierto; return (j && j.ok) ? (j.partidas || []) : null;
+      if (!r.ok) return null; var j = await r.json(); if (j && j.ok && typeof j.abierto === 'boolean') { ABIERTO = j.abierto; ABIERTO_DE = c.id; } return (j && j.ok) ? (INDIVIDUAL ? [] : (j.partidas || [])) : null;
     } catch (e) { return null; }
   }
 
@@ -238,6 +244,8 @@
       '#lm-carr-pan .tt .car{font-size:40px;font-style:normal;font-weight:700;transform:none;padding:0 .02em;letter-spacing:-.01em}#lm-carr-pan .meg{display:inline-flex;vertical-align:-3px;margin-left:7px}#lm-carr-pan .meg svg{width:19px;height:19px}#lm-carr-pan .card .row:has(.fh){flex-wrap:nowrap}#lm-carr-pan .fh{flex:1;min-width:0}#lm-carr-pan .fh input{width:100%;min-width:0;box-sizing:border-box}#lm-carr-pan .card .row:has(.fh) .bt{flex:none}#lm-carr-pan .onl{font-size:38px;font-weight:300;color:#e2ddff;letter-spacing:-.02em}' +   /* (19-nov 21:46, Iago) «Carrusel Online», ya no PreDict */
       '#lm-carr-pan .kick{margin-top:10px;font-size:14px;font-weight:700;letter-spacing:.06em;color:#f1eeff}' +
       '#lm-carr-pan .vv{margin-left:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:rgba(255,255,255,.88);font:800 13px/1 inherit;font-family:inherit;cursor:pointer}#lm-carr-pan .vv:hover{background:rgba(255,255,255,.14);color:#fff}#lm-carr-pan .vv svg.sv{width:14px;height:14px}#lm-carr-pan .vv + .x{margin-left:8px}#lm-carr-pan .x svg.sv{width:16px;height:16px}#lm-carr-pan .x{margin-left:auto;align-self:flex-start;width:36px;height:36px;border-radius:10px;border:1.5px solid rgba(255,255,255,.42);background:rgba(10,8,30,.45);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}' +
+      '#lm-carr-pan.ind .marco{width:min(700px,100%)}#lm-carr-pan .indv{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}' +
+      '#lm-carr-pan .card.ini{display:flex;flex-direction:column;padding:18px 20px 20px}#lm-carr-pan .card.ini h2{margin:0}#lm-carr-pan .card.ini .inc{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}#lm-carr-pan .card.ini p{margin:0 0 16px;font-size:16px;line-height:1.45}#lm-carr-pan .bt.gr{padding:16px 24px;font-size:19px;border-radius:12px}#lm-carr-pan .bt.gr svg{width:22px;height:22px}' +
       '#lm-carr-pan .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}' +
       '#lm-carr-pan .card{background:rgba(14,10,42,.74);border:1.5px solid rgba(255,255,255,.24);border-radius:14px;padding:18px 20px;}' +
       /* (20-nov 23:10, Iago) «Tu avatar»: 25 % abajo a la derecha, cuadrado */
@@ -604,6 +612,7 @@
     if (!PAN || PAN.hidden) return;
     var h = PAN.querySelector('#lm-carr-hora'); if (h) HORA = h.value;
     var sc = PAN.querySelector('.caja'), top = sc ? sc.scrollTop : 0;
+    PAN.classList.toggle('ind', INDIVIDUAL);
     PAN.innerHTML = '<div class="marco"><div class="cl"><div class="gi"><div class="fx"></div></div></div><div class="caja">' +
       '<div class="top"><div class="lg">' + LOGO + '</div><div><div class="tt"><span class="car">Carrusel</span>' + (GP ? '<span class="pro">PRO</span>' : '') + '<span class="onl">Online</span></div><div class="kick">' + (GP ? 'Grado Profesional' : 'Grado Elemental') + '</div></div>' +
       (!cerrado() && videoVisible() ? '<button class="vv" type="button" title="Ver el vídeo de presentación">' + I_PLAY + (VID ? 'Ocultar vídeo' : 'Ver vídeo') + '</button>' : '') + '<button class="x" type="button" title="Cerrar">' + I_X + '</button></div>' +
@@ -611,20 +620,23 @@
       (MSG ? '<div class="msg">' + esc(MSG) + '</div>' : '') +
 (GP && esTester() && Date.now() < ABRE ? '<div class="msg">Los alumnos no ven nada del carrusel hasta el martes 24: 2.º GP C a las 19:00 y 2.º GP F a las 20:00. Tú, como Protester, ya puedes probarlo.</div>' : '') +   /* (21-nov 07:17, Iago) */
 (cerrado() ? '<div class="card"><h2>' + (GP ? 'No disponible hasta el martes a las 20:00' : 'Muy pronto') + '</h2>' + (GP ? '<p>Te lo explico en clase.</p>' : '<p>El carrusel online estará disponible <b>' + ABRE_TXT + '</b>. Te lo explico en clase' + (VIDEO_URL ? '; mientras, puedes ver el vídeo.</p>' + videoHTML(VIDEO_URL) : '.</p>')) + '</div>' : 
+      (INDIVIDUAL ? '<div class="indv"><div class="card ini"><h2>Partida individual</h2><div class="inc"><p>Juegas tú con siete compositores.<br>Son unos 10 minutos.</p><button class="bt pri gr" id="lm-carr-ya" type="button">' + I_PLAY + 'Iniciar partida</button></div></div>' +
+      '<div class="card yo" id="lm-carr-yo">' + yoHTML() + '</div></div>' :
       '<div class="cols"><div class="card"><h2>Anunciar partida</h2><p>Elige día y hora. <b>Serás el anfitrión</b><span class="meg">' + I_CAL + '</span></p>' +
       '<div class="row"><button type="button" class="fh' + (HORA ? '' : ' vacio') + '" id="lm-carr-fh"><input type="hidden" id="lm-carr-hora" value="' + esc(HORA) + '"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15\" rx=\"2.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/></svg><span class="ph">Elige día y hora</span><span class="vl">' + esc(lmfTexto(HORA)) + '</span></button><button class="bt pri" id="lm-carr-ok" type="button"' + (HORA ? '' : ' disabled') + '>' + I_CAL + 'Anunciar</button></div></div>' +
       '<div class="card"><h2>Partida individual</h2><p>Empieza una partida tú solo, ahora mismo.</p><button class="bt" id="lm-carr-ya" type="button">' + I_PLAY + 'Jugar ahora</button></div></div>' +
       '<div class="fila2"><div class="card"><h2>Partidas anunciadas' + MEGA + '</h2>' + (LISTA.length ? LISTA.map(filaPartida).join('') : '<div class="vacio">Ahora mismo no hay ninguna. ¡Anuncia tú la primera!</div>') + '</div>' +
-      '<div class="card yo" id="lm-carr-yo">' + yoHTML() + '</div></div>') +
+      '<div class="card yo" id="lm-carr-yo">' + yoHTML() + '</div></div>')) +
       (CONF ? '<div class="conf"><div class="cm"><h3>' + esc(CONF.t) + '</h3><p>' + rojo(esc(CONF.x)) + (CONF.d ? '</p><p class="disp">' + I_DISP + '<span>' + esc(CONF.d) + '</span>' : '') + '</p><div class="row"><button class="bt" id="lm-c-no" type="button">' + esc(CONF.no || 'Mejor no') + '</button><button class="bt pri" id="lm-c-si" type="button">' + esc(CONF.si) + '</button></div></div></div>' : '') +
       '</div></div>';
     var sc2 = PAN.querySelector('.caja'); if (sc2) sc2.scrollTop = top;
     PAN.querySelector('.x:not(.vv)').onclick = cerrarPanel;
     var pe = PAN.querySelector('#lm-carr-pers'); if (pe) pe.onclick = abreEditor;
-    [].forEach.call(PAN.querySelectorAll('.cols > .card, .fila2 > .card:first-child'), function (e) { e.onmouseenter = miraMenu; });
+    [].forEach.call(PAN.querySelectorAll('.cols > .card, .fila2 > .card:first-child, .indv > .card.ini'), function (e) { e.onmouseenter = miraMenu; });
     montaYo(); montaMinis();
     [].forEach.call(PAN.querySelectorAll('.vv'), function (vv) { vv.onclick = function () { if (/\.(html|mp4)/.test(VIDEO_URL)) { abreVideo(); return; } VID = !VID; pintaPanel(); }; });
     if (cerrado()) return;
+    if (INDIVIDUAL) { PAN.querySelector('#lm-carr-ya').onclick = function () { cerrarPanel(); abrirURL(URL_CARR + '?solo=1'); }; return; }
     var hi = PAN.querySelector('#lm-carr-hora'), ok = PAN.querySelector('#lm-carr-ok');
     PAN.querySelector('#lm-carr-fh').onclick = function () { lmSelFecha(HORA, function (v) { var hh = PAN.querySelector('#lm-carr-hora'); if (hh) hh.value = v; HORA = v; pintaPanel(); }); };   /* (20-nov, Iago) selector propio: el mismo en todos los navegadores */
     ok.onclick = async function () {
@@ -808,7 +820,7 @@
     cssProfe();
     var n = LISTA.filter(function (p) { return p.lobby_abierto || !p.yo; }).length, al = LISTA.some(sinAnf);
     var m = document.createElement('div'); m.id = 'lm-carr-menu'; m.setAttribute('role', 'menu');
-    m.innerHTML = '<button type="button" role="menuitem" data-m="p"><span class="mi mp">' + ESP + '</span><span class="tx"><b>Partidas anunciadas</b><i>Anunciar, apuntarte o jugar</i></span>' + (al ? '<em class="ex">!</em>' : (n ? '<em>' + n + '</em>' : '')) + '</button>' +
+    m.innerHTML = '<button type="button" role="menuitem" data-m="p"><span class="mi mp">' + ESP + '</span><span class="tx"><b>' + (INDIVIDUAL ? 'Partida individual' : 'Partidas anunciadas') + '</b><i>' + (INDIVIDUAL ? 'Tú con siete compositores' : 'Anunciar, apuntarte o jugar') + '</i></span>' + (al ? '<em class="ex">!</em>' : (n ? '<em>' + n + '</em>' : '')) + '</button>' +
       '<button type="button" role="menuitem" data-m="c"><span class="mi mc">' + ESP + '</span><span class="tx"><b>Trabajo en clase</b><i>El carrusel del aula, en esta pantalla</i></span></button>';
     document.body.appendChild(m);
     var r = b.getBoundingClientRect();
@@ -855,7 +867,7 @@
   }
   function quitaClase() { var c = document.getElementById('lm-carr-clase'); if (c) c.remove(); }
   async function vigilaClase() {
-    if (!esTester()) { quitaClase(); return; }
+    if (INDIVIDUAL || !esTester()) { quitaClase(); return; }
     var mp = document.querySelector('.lm-mor-panel');
     if (!mp || !mp.offsetWidth) { quitaClase(); return; }
     cssProfe();
