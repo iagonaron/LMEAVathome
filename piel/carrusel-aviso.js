@@ -20,7 +20,7 @@
   var MI_SRC = (document.currentScript && document.currentScript.src) || '';
   var AV3_V = '20261126a';   /* (20-nov 23:10) para cargar avatar3.js de la misma carpeta */
   /* (20-nov-2026, C1) también en el portal GP: «Carrusel PRO Online» (se abre el martes 24-nov a las 20:00) */
-  var NOMBRE = GP ? 'Carrusel PRO Online' : 'Carrusel Online', SESION = GP ? 'lmpro_session' : 'lmeav_session';
+  var NOMBRE = GP ? 'Carrusel PRO Interactivo' : 'Carrusel Interactivo'   /* (5-dic-2026, Iago) ya no es «Online»: no se juega con otros */, SESION = GP ? 'lmpro_session' : 'lmeav_session';
   /* (20-nov-2026 20:36, Iago) en GP el botón ya lo ven todos, con «Disponible a partir del martes 24 a las 20:00»; se abre solo
      a esa hora (ABRE). Deshacer: false (entonces solo lo ve el Protester) */
   var GP_PUBLICO = true;
@@ -614,12 +614,12 @@
     var sc = PAN.querySelector('.caja'), top = sc ? sc.scrollTop : 0;
     PAN.classList.toggle('ind', INDIVIDUAL);
     PAN.innerHTML = '<div class="marco"><div class="cl"><div class="gi"><div class="fx"></div></div></div><div class="caja">' +
-      '<div class="top"><div class="lg">' + LOGO + '</div><div><div class="tt"><span class="car">Carrusel</span>' + (GP ? '<span class="pro">PRO</span>' : '') + '<span class="onl">Online</span></div><div class="kick">' + (GP ? 'Grado Profesional' : 'Grado Elemental') + '</div></div>' +
+      '<div class="top"><div class="lg">' + LOGO + '</div><div><div class="tt"><span class="car">Carrusel</span>' + (GP ? '<span class="pro">PRO</span>' : '') + '<span class="onl">Interactivo</span></div><div class="kick">' + (GP ? 'Grado Profesional' : 'Grado Elemental') + '</div></div>' +
       (!cerrado() && videoVisible() ? '<button class="vv" type="button" title="Ver el vídeo de presentación">' + I_PLAY + (VID ? 'Ocultar vídeo' : 'Ver vídeo') + '</button>' : '') + '<button class="x" type="button" title="Cerrar">' + I_X + '</button></div>' +
       (VID && !cerrado() ? '<div class="card" style="margin-bottom:14px">' + videoHTML(VIDEO_URL) + '</div>' : '') +
       (MSG ? '<div class="msg">' + esc(MSG) + '</div>' : '') +
 (GP && esTester() && Date.now() < ABRE ? '<div class="msg">Los alumnos no ven nada del carrusel hasta el martes 24: 2.º GP C a las 19:00 y 2.º GP F a las 20:00. Tú, como Protester, ya puedes probarlo.</div>' : '') +   /* (21-nov 07:17, Iago) */
-(cerrado() ? '<div class="card"><h2>' + (GP ? 'No disponible hasta el martes a las 20:00' : 'Muy pronto') + '</h2>' + (GP ? '<p>Te lo explico en clase.</p>' : '<p>El carrusel online estará disponible <b>' + ABRE_TXT + '</b>. Te lo explico en clase' + (VIDEO_URL ? '; mientras, puedes ver el vídeo.</p>' + videoHTML(VIDEO_URL) : '.</p>')) + '</div>' : 
+(cerrado() ? '<div class="card"><h2>' + (GP ? 'No disponible hasta el martes a las 20:00' : 'Muy pronto') + '</h2>' + (GP ? '<p>Te lo explico en clase.</p>' : '<p>El carrusel interactivo estará disponible <b>' + ABRE_TXT + '</b>. Te lo explico en clase' + (VIDEO_URL ? '; mientras, puedes ver el vídeo.</p>' + videoHTML(VIDEO_URL) : '.</p>')) + '</div>' : 
       (INDIVIDUAL ? '<div class="indv"><div class="card ini"><h2>Partida individual</h2><div class="inc"><p>Juegas tú con siete compositores.<br>Son unos 10 minutos.</p><button class="bt pri gr" id="lm-carr-ya" type="button">' + I_PLAY + 'Iniciar partida</button></div></div>' +
       '<div class="card yo" id="lm-carr-yo">' + yoHTML() + '</div></div>' :
       '<div class="cols"><div class="card"><h2>Anunciar partida</h2><p>Elige día y hora. <b>Serás el anfitrión</b><span class="meg">' + I_CAL + '</span></p>' +
@@ -644,7 +644,7 @@
       if (!await pedirConf('¿Anunciar esta partida?', 'Será ' + cuando(f.toISOString()) + ' y serás el anfitrión. Es un compromiso con quien se apunte: si al final no puedes, cancélala como mucho 5 minutos antes de su inicio.', 'Sí, anunciar', null, DISP)) return;
       var r = await rpcA('suite_cr_crear', { p_cuenta: cuenta().id, p_programada: f.toISOString() });
       if (r && r.ok) { MSG = 'Partida anunciada para ' + cuando(f.toISOString()) + '. A tus compañeros de curso les llega un aviso.'; HORA = ''; }
-      else MSG = r && r.error === 'una_por_semana' ? 'Ya tienes una partida anunciada esa semana. Puedes anunciar una por semana (de lunes a domingo).' : r && r.error === 'aun_no' ? 'El carrusel online se abre ' + ABRE_TXT + '.' : r && r.error === 'hora' ? 'La hora debe estar entre 10 minutos y 7 días desde ahora.' : 'No he podido anunciar la partida.';
+      else MSG = r && r.error === 'una_por_semana' ? 'Ya tienes una partida anunciada esa semana. Puedes anunciar una por semana (de lunes a domingo).' : r && r.error === 'aun_no' ? 'El carrusel interactivo se abre ' + ABRE_TXT + '.' : r && r.error === 'hora' ? 'La hora debe estar entre 10 minutos y 7 días desde ahora.' : 'No he podido anunciar la partida.';
       refrescar();
     };
     PAN.querySelector('#lm-carr-ya').onclick = function () { abrirURL(URL_CARR + '?solo=1'); };
