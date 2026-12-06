@@ -1220,6 +1220,53 @@ function sbClient(){
 function getSession(){ try{ var v=JSON.parse(localStorage.getItem(SESSION_KEY)||'null'); if(v) return v; }catch(e){} return window.__LM_SES||null; }
 function setSession(s){ window.__LM_SES=s; try{ localStorage.setItem(SESSION_KEY, JSON.stringify(s)); if(!localStorage.getItem(SESSION_KEY)) throw new Error('sin_storage'); }catch(e){ try{ setTimeout(function(){ if(typeof toast==='function') toast('Tu navegador bloquea el almacenamiento: al cerrar la pestaña tendrás que entrar de nuevo.'); }, 1200); }catch(e2){} } }
 function clearSession(){ window.__LM_SES=null; try{ localStorage.removeItem(SESSION_KEY); }catch(e){} }
+/* ===== (6-dic-2026, SEGURIDAD · paso 3a-1, decisión 241) EL NOMBRE SALE DEL APARATO =====================================
+   Cuando los nombres vayan cifrados en el servidor, este ya no podrá dar el tuyo legible. Por eso el portal lo apunta en
+   este aparato (dentro de la sesión: nombre_pila y nombre_ap) mientras todavía llega legible, y lo usa cuando deje de llegar.
+   Mientras el servidor lo mande legible se ve exactamente lo de siempre. Un texto con «{{c» es un nombre cifrado: nunca se
+   pinta. Al cerrar sesión se borra con ella. Deshacer: git revert de este commit (los campos apuntados no molestan). */
+window.LMNom=(function(){
+  function legible(t){ t=String(t==null?'':t).replace(/\s+/g,' ').trim(); return (t && t.indexOf('{{c')<0) ? t : ''; }
+  function s0(){ try{ return getSession()||{}; }catch(e){ return {}; } }
+  function guarda(cambia){   // relee la sesión, aplica el cambio y la guarda (sin avisos: si no se puede guardar, no pasa nada)
+    try{
+      var s=getSession(); if(!s||!s.id) return false;
+      if(cambia(s)===false) return true;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      if(window.__LM_SES && window.__LM_SES.id===s.id) window.__LM_SES=s;
+      return true;
+    }catch(e){ return false; }
+  }
+  function apunta(al){   // al = { nombre, apellidos } tal como llega de «Mis resultados»; solo se apunta si llega legible
+    var n=legible(al&&al.nombre), a=legible(al&&al.apellidos); if(!n) return false;
+    return guarda(function(s){ if(s.nombre_pila===n && (s.nombre_ap||'')===a) return false; s.nombre_pila=n; s.nombre_ap=a; });
+  }
+  function pila(){ var s=s0(); return legible(s.nombre_pila) || legible(s.nombre).split(' ')[0] || ''; }   // el nombre sin apellidos
+  function completo(){ var s=s0(), n=legible(s.nombre_pila), a=legible(s.nombre_ap); return n ? (n+(a?' '+a:'')) : legible(s.nombre); }
+  function corto(){   // nombre + inicial del primer apellido, como en el carrusel
+    var s=s0(), n=legible(s.nombre_pila), a=legible(s.nombre_ap);
+    if(n) return (n.split(' ')[0]+(a?' '+a.charAt(0).toUpperCase()+'.':'')).trim();
+    return legible(s.nombre).split(' ')[0] || '';
+  }
+  function deFicha(al){   // lo que manda el servidor si es legible (lo de siempre); si no, lo de este aparato
+    var n=legible(al&&al.nombre), a=legible(al&&al.apellidos); return n ? (n+(a?' '+a:'')) : completo();
+  }
+  function alDia(){   // una vez por sesión guardada: si aún no está apuntado, se pide «Mis resultados» en segundo plano (solo lee) y se apunta
+    try{
+      if(window.__VISOR) return;
+      var s=getSession(); if(!s||!s.id||s.estado!=='validado'||s.nom_visto||legible(s.nombre_pila)) return;
+      if(typeof callRPC!=='function') return;
+      var id=s.id;
+      callRPC('suite_mis_resultados',{ p_cuenta_id:id }).then(function(d){
+        if(!d || d.ok!==true) return;   // sin red o sin validar: se reintenta en otra visita
+        apunta(d.alumno);
+        guarda(function(x){ if(x.id!==id || x.nom_visto) return false; x.nom_visto=1; });   // con nombre o sin él, no se vuelve a pedir
+      }).catch(function(){});
+    }catch(e){}
+  }
+  try{ window.addEventListener('load', function(){ setTimeout(alDia, 7000); }); }catch(e){}
+  return { legible:legible, apunta:apunta, pila:pila, completo:completo, corto:corto, deFicha:deFicha, alDia:alDia };
+})();
 // Iago 3-jul: cerrar sesion desde la barra de bienvenida. Vuelve al gate.
 function salirSesion(){
   if(!confirm('¿Seguro que quieres cerrar tu sesión?')) return;
@@ -3600,7 +3647,8 @@ function showEnig(kind){
     if(_nomPedido||!id||!el) return; _nomPedido=true;
     rpc('suite_mis_resultados',{p_cuenta_id:id}).then(function(d){
       var a=d&&d.alumno; if(!(a&&a.nombre)) { _nomPedido=false; return; }
-      var t=String(a.nombre)+(a.apellidos?' '+a.apellidos:'');
+      LMNom.apunta(a);   /* (6-dic-2026, paso 3a-1) si llega legible, se apunta en este aparato */
+      var t=LMNom.deFicha(a); if(!t) return;   /* cifrado y sin nada apuntado: no se pinta ni se vuelve a pedir */
       el.textContent=t;
       try{ if(window.__VISOR&&window.__VISOR.session) window.__VISOR.session.nombre=t; }catch(e){}
     }).catch(function(){ _nomPedido=false; });
@@ -4941,7 +4989,7 @@ function showEnig(kind){
       var al = _st.alumno || {};
       return { tipo: 'actitud-datos', d: d, mapa: r[1], cuenta: id, base: (ex[t] && ex[t].actitud != null) ? ex[t].actitud : null,
                prev: prevT ? actitudDe(ex, prevT) : null, medias: med,
-               nombre: ((al.nombre || '') + ' ' + (al.apellidos || '')).trim(), grupoTxt: (al.grupo ? al.grupo + ' · ' : '') + (CURSO_NOMBRE[cursoCod()] || '') };
+               nombre: LMNom.deFicha(al) /* (6-dic-2026, paso 3a-1) */, grupoTxt: (al.grupo ? al.grupo + ' · ' : '') + (CURSO_NOMBRE[cursoCod()] || '') };
     });
   }
   function abrirMiActitud(desdeAviso){
@@ -5016,7 +5064,7 @@ function showEnig(kind){
   function cerrar(){ var ov=document.getElementById('mr-overlay'); if(ov) ov.classList.remove('open'); document.documentElement.classList.remove('mr-bloqueo'); }
   function pintarQuien(){
     var q=document.getElementById('mr-quien'); if(!q) return;
-    var al=_st.alumno||{}; var nombre=((al.nombre||'')+' '+(al.apellidos||'')).trim();
+    var al=_st.alumno||{}; var nombre=LMNom.deFicha(al);   /* (6-dic-2026, paso 3a-1) */
     var curso=cursoCodDe(al.grupo||'');
     q.innerHTML='<b>'+esc(nombre||'Alumno/a')+'</b>'+esc((al.grupo?al.grupo+' · ':'')+(CURSO_NOMBRE[curso]||('curso '+cursoAcad())));
   }
@@ -5077,7 +5125,7 @@ function showEnig(kind){
         return;
       }
       _st.rows=Array.isArray(d.evaluaciones)?d.evaluaciones:[];
-      _st.alumno=d.alumno||{};
+      _st.alumno=d.alumno||{}; LMNom.apunta(_st.alumno);   /* (6-dic-2026, paso 3a-1) */
       _st.cargado=true;
       render();
       try{
@@ -9434,7 +9482,7 @@ html.lm-fam-portal .topbar-right > #ge-espiral{order:-3 !important;width:var(--l
 <!-- (12-nov-2026, Iago) INCIDENCIAS: botón «?» junto a Mis resultados (no sale en Tester/Protester). Quitar: borrar esta línea. -->
 <script src="https://ge.lmathome.es/piel/incidencias.js?v=2" defer></script>
 <!-- (19-nov-2026, C1 · Carrusel online) botón azul del PreDict Carrusel online + cartelito «Tienes un carrusel…» a la izquierda de «?». Quitarlo: borrar esta línea. -->
-<script src="https://ge.lmathome.es/piel/carrusel-aviso.js?v=20261205a" defer></script>
+<script src="https://ge.lmathome.es/piel/carrusel-aviso.js?v=20261206a" defer></script>
 <!-- (19-nov-2026, Iago) PULSO · lo que tu grupo trabaja por libre (piel/pulso.js). Quitarlo: borrar esta línea. -->
 <script src="https://ge.lmathome.es/piel/pulso.js?v=12" defer></script>
 <!-- (3-dic-2026, Iago) MIS RESULTADOS · lupa del examen de teoría y de dictado: el desglose de la nota, sin el examen (piel/mr-desglose.js). Quitarlo: borrar esta línea. -->

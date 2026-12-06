@@ -716,6 +716,13 @@
   var _pintaPanel0 = pintaPanel; pintaPanel = function () { _pintaPanel0(); ataConf(); };
   /* ---- (20-nov 23:10, Iago) tu avatar en la ventana del carrusel: vivo, con tu instrumento y «Personalizar» ---- */
   var MIAV = null, AVCARGA = null;
+  /* (6-dic-2026, SEGURIDAD · paso 3a-1, decisión 241) cuando el servidor deje de dar tu nombre legible (irá cifrado), sale de
+     este aparato (window.LMNom, definido en el index del portal). Mientras llegue legible, se ve el de siempre. */
+  function miNom() {
+    var t = String((MIAV && MIAV.nombre) || '').replace(/\s+/g, ' ').trim();
+    if (t && t.indexOf('{{c') < 0) return t;
+    try { return (window.LMNom && LMNom.corto()) || ''; } catch (e) { return ''; }
+  }
   function cargaAv() {
     if (AVCARGA) return AVCARGA;
     AVCARGA = new Promise(function (res) {
@@ -731,7 +738,7 @@
   var YO = { el: null, rig: null, k: '' };
   function yoHTML() {
     if (!window.AV3 || !MIAV) return '<h2>Tu avatar</h2><div class="cg">Cargando…</div>';
-    return '<h2>Tu avatar</h2><div class="yoin"><div class="avw"><div id="lm-carr-av"></div></div><div class="nm">' + esc(String(MIAV.nombre || '').split(' ')[0]) + '</div>' +
+    return '<h2>Tu avatar</h2><div class="yoin"><div class="avw"><div id="lm-carr-av"></div></div><div class="nm">' + esc(miNom().split(' ')[0]) + '</div>' +
       (MIAV.profe ? '' : '<button type="button" class="bt" id="lm-carr-pers">✏️ Personalizar</button>') + '</div>';   /* (21-nov 07:22, Iago) el instrumento no se elige: sale solo de la ficha */
   }
   function montaYo() {
@@ -749,7 +756,7 @@
   }
   function abreEditor() {
     var c = cuenta(); if (!c || !window.AV3 || !MIAV) return;
-    AV3.editor({ cfg: MIAV.cfg || AV3.porDefecto(c.id), nombre: MIAV.nombre || '', ins: (window.AV_INSTR && AV_INSTR[MIAV.ins]) || null,
+    AV3.editor({ cfg: MIAV.cfg || AV3.porDefecto(c.id), nombre: miNom(), ins: (window.AV_INSTR && AV_INSTR[MIAV.ins]) || null,
       onGuardar: async function (cfg, insNom) { var r = await rpcA('suite_cr_avatar_guardar', { p_cuenta: c.id, p_cfg: cfg });
         if (!(r && r.ok)) return false;
         MIAV.cfg = r.cfg; try { localStorage.setItem('co_avatar', JSON.stringify(r.cfg)); } catch (e) {}
