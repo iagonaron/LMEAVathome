@@ -1280,6 +1280,10 @@
     '#lme-cartel.lme-descanso .lme-sub{font-size:26px;color:#c3cad8}' +
     '#lme-cartel.lme-descanso .lme-mi{font:600 40px/1.15 ' + F + ';color:#9aa6bb;max-width:88vw;margin-top:12px}' +
     '#lme-cartel.lme-descanso .lme-mi b{color:#fff;font-weight:800}' +
+    /* (8-dic-2026, Iago) en el DESCANSO de Grado Elemental: recordar que pueden pedir la hoja con las soluciones de la ficha. Texto fijo. */
+    '#lme-cartel .lme-dudas{display:none}' +
+    '#lme-cartel.lme-descanso .lme-dudas.lme-ge{display:block;font:700 32px/1.2 ' + F + ';color:#fff;margin-top:22px;text-shadow:0 2px 16px rgba(0,0,0,.8)}' +
+    '#lme-cartel .lme-dudas b{color:#facc15;letter-spacing:.02em}' +
     '#lme-fin .lme-tit{font:800 116px/.95 ' + F + ';letter-spacing:-.01em}' +
     '#lme-fin .lme-tareas{margin-top:18px;min-width:560px;max-width:86vw;text-align:left;background:rgba(11,19,32,.72);border:1.5px solid #facc15;border-radius:16px;padding:18px 26px 14px}' +
     '#lme-fin .lme-tareas h3{font:800 13px/1 ' + F + ';letter-spacing:.28em;text-transform:uppercase;color:#facc15;margin-bottom:6px}' +
@@ -1490,7 +1494,7 @@
     var cuenta = D.createElement('div'); cuenta.id = 'lme-cuenta'; cuenta.className = 'lme-full'; cuenta.hidden = true;
     cuenta.innerHTML = '<div class="lme-rec" hidden></div><div class="lme-ey"></div><div class="lme-num"></div><div class="lme-frase">Preparamos libro de ritmo y lápiz</div><div class="lme-buzon"><span>¿<span class="lme-fi">FICHA</span> hecha?</span><span>Entrega en el</span><span class="lme-et">BUZÓN</span></div><canvas width="840" height="88"></canvas><div class="lme-barra5"><b></b></div>';
     var cartel = D.createElement('div'); cartel.id = 'lme-cartel'; cartel.className = 'lme-full'; cartel.hidden = true; cartel.setAttribute('role', 'alert');
-    cartel.innerHTML = '<div class="lme-ey"></div><div class="lme-tit"></div><div class="lme-sub"></div><div class="lme-nota" hidden></div><div class="lme-reloj"></div><div class="lme-mi"></div>' +   /* (16-oct-2026, 19:00) lme-reloj: el descanso */
+    cartel.innerHTML = '<div class="lme-ey"></div><div class="lme-tit"></div><div class="lme-sub"></div><div class="lme-nota" hidden></div><div class="lme-reloj"></div><div class="lme-mi"></div><div class="lme-dudas">¿Dudas con alguna <b>FICHA</b> corregida? Pídeme la hoja con las soluciones.</div>' +   /* (16-oct-2026, 19:00) lme-reloj: el descanso */
       '<button type="button" class="lme-ir" hidden>Abrir <span aria-hidden="true">›</span></button><div class="lme-barra5"><b></b></div>';   /* (16-oct-2026) el botón a la actividad: discreto y siempre el mismo */
     var fin = D.createElement('div'); fin.id = 'lme-fin'; fin.className = 'lme-full'; fin.hidden = true;
     fin.innerHTML = '<div class="lme-ey"></div><div class="lme-tit">Fin de la clase</div><div class="lme-tareas" hidden></div>' +   /* (16-oct-2026, 19:25) el pie: «Poner faltas» y «No vinieron: …», abajo en el centro */
@@ -1610,6 +1614,7 @@
     if (!cart.classList.contains('lme-descanso') || DESC.k !== k || cart.hidden) {
       txt(UI.kT, b.t); txt(UI.kS, b.s); ver(UI.kS, !!b.s); ver(UI.kN, false);
       UI.kM.innerHTML = 'Después: <b>' + esc(luegoTexto(v)) + '</b>';
+      var du = cart.querySelector('.lme-dudas'); if (du) du.classList.toggle('lme-ge', !/gp$/i.test(String((v.c || {}).curso || '')));   /* (8-dic-2026) solo en Grado Elemental */
       CART.ir = null; ver(UI.kIr, false);
       cart.classList.add('lme-descanso'); alFrente(cart); cart.classList.remove('lme-recoge'); ver(cart, true); encaja(UI.kT, 120);
       DESC.k = k;

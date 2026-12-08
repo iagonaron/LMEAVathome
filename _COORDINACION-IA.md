@@ -45,3 +45,6 @@ Quién: conversación de SEGURIDAD, con la frase de Iago («aplica el cierre de 
 
 ## 8-dic-2026 · SEGURIDAD · HECHO (08:54) · Aviso del BUZÓN en la preparación de la escaleta del aula
 Quién: conversación de SEGURIDAD, por encargo de Iago (propuesta y maqueta de C0, versión B). Qué: en piel/escaleta.js, debajo de «Preparamos libro de ritmo y lápiz», la línea fija «¿FICHA hecha? Entrega en el BUZÓN» (1 línea de HTML y 3 reglas CSS; sin datos, sin red nueva, sin cambio de comportamiento); en piel/lm-piel.js, la versión de carga pasa a escaleta.js?v=2026-12-08a. Vale para GE y GP (es el mismo fichero). Deshacer: git revert de este commit.
+
+## 8-dic-2026 · SEGURIDAD · HECHO (09:59) · Aviso de las soluciones en el DESCANSO de Grado Elemental (escaleta del aula)
+Quién: conversación de SEGURIDAD, por encargo de Iago (propuesta y maqueta de C0). Qué: en piel/escaleta.js, en el cartel del descanso y SOLO si el curso no es de GP, la línea fija «¿Dudas con alguna FICHA corregida? Pídeme la hoja con las soluciones.» (1 línea de HTML, 3 reglas CSS y 1 línea en descanso()); en piel/lm-piel.js, escaleta.js?v=2026-12-08b. Sin datos ni red nueva. Deshacer: git revert de este commit.
