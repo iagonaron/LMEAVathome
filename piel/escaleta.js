@@ -1216,6 +1216,11 @@
     '#lme-cuenta .lme-num{font:800 200px/.9 ' + F + ';font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#facc15}' +
     '#lme-cuenta .lme-num .lme-dp{color:#fff;margin:0 .03em;position:relative;top:-.09em}' +   /* (Iago) «los dos puntos, blancos» */
     '#lme-cuenta .lme-frase{font:800 54px/1.05 ' + F + ';color:#fff}' +
+    /* (8-dic-2026, Iago) las tareas van en fichas de papel: recordatorio de entregarlas al empezar. «FICHA» en amarillo;
+       «BUZÓN» como la pegatina de su buzón (blanco sobre negro, esquinas rectas, borde blanco). Texto fijo, sin datos. */
+    '#lme-cuenta .lme-buzon{font:800 40px/1.1 ' + F + ';color:#fff;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:.28em;white-space:nowrap}' +
+    '#lme-cuenta .lme-buzon .lme-fi{color:#facc15;letter-spacing:.02em}' +
+    '#lme-cuenta .lme-buzon .lme-et{display:inline-block;background:#000;color:#fff;border-radius:0;padding:.12em .42em .1em;letter-spacing:.08em;border:2px solid #fff}' +
     '#lme-cuenta canvas{display:block;width:420px;height:44px;margin-top:12px}' +
     '#lme-cuenta .lme-rec{max-width:min(1000px,86vw);margin-bottom:16px;padding:10px 22px 10px 16px;border-radius:14px;background:none;border:1.5px solid rgba(167,139,250,.6);display:flex;align-items:center;gap:14px;text-align:left}' +   /* (Iago) «solo contorno y con icono de recordatorio minimalista» */
     '#lme-cuenta .lme-rec[hidden]{display:none!important}' +
@@ -1483,7 +1488,7 @@
     indice.innerHTML = '<div class="lme-ey"></div><div class="lme-itit">Hoy en clase</div><ol class="lme-ilist"></ol>' +
       '<div class="lme-carga"><svg class="lme-spin" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="20"/></svg><span class="lme-carga-t">Cargando actividades</span><span class="lme-carga-p" hidden></span></div><div class="lme-barra5"><b></b></div>';
     var cuenta = D.createElement('div'); cuenta.id = 'lme-cuenta'; cuenta.className = 'lme-full'; cuenta.hidden = true;
-    cuenta.innerHTML = '<div class="lme-rec" hidden></div><div class="lme-ey"></div><div class="lme-num"></div><div class="lme-frase">Preparamos libro de ritmo y lápiz</div><canvas width="840" height="88"></canvas><div class="lme-barra5"><b></b></div>';
+    cuenta.innerHTML = '<div class="lme-rec" hidden></div><div class="lme-ey"></div><div class="lme-num"></div><div class="lme-frase">Preparamos libro de ritmo y lápiz</div><div class="lme-buzon"><span>¿<span class="lme-fi">FICHA</span> hecha?</span><span>Entrega en el</span><span class="lme-et">BUZÓN</span></div><canvas width="840" height="88"></canvas><div class="lme-barra5"><b></b></div>';
     var cartel = D.createElement('div'); cartel.id = 'lme-cartel'; cartel.className = 'lme-full'; cartel.hidden = true; cartel.setAttribute('role', 'alert');
     cartel.innerHTML = '<div class="lme-ey"></div><div class="lme-tit"></div><div class="lme-sub"></div><div class="lme-nota" hidden></div><div class="lme-reloj"></div><div class="lme-mi"></div>' +   /* (16-oct-2026, 19:00) lme-reloj: el descanso */
       '<button type="button" class="lme-ir" hidden>Abrir <span aria-hidden="true">›</span></button><div class="lme-barra5"><b></b></div>';   /* (16-oct-2026) el botón a la actividad: discreto y siempre el mismo */
