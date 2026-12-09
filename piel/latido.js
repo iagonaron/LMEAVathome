@@ -42,6 +42,19 @@
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
   function leerCookie() { var m = new RegExp('(?:^|;\\s*)' + COOKIE + '=([0-9a-fA-F-]{36})').exec(document.cookie || ''); return m ? m[1] : null; }
   function visor() { return /visor=/.test(location.hash || '') || !!window.__VISOR; }
+  /* ===== (7-dic-2026, SEGURIDAD · documento 66, paso B) PASE DE CURSO en la pieza común ============================
+     PASE_ACTIVO=false → este bloque no hace nada: todo funciona EXACTAMENTE como antes.
+     PASE_ACTIVO=true  → no hay cuentas personales de alumnos. En CUALQUIER app que cargue este fichero se borra la cookie
+     compartida (lm_cta_ge / lm_cta_gp), no se vuelve a poner y no se manda ningún latido. Las cuentas del profesor siguen
+     entrando en el portal, que no usa la cookie. NO se toca lm_vol_cuenta (lo usa el profesor con Protester en los portales
+     temáticos del aula): a las cuentas de alumnos las para la nube al congelarlas (paso E).
+     Deshacer: PASE_ACTIVO=false (la cookie vuelve a ponerse sola cuando el alumno entra en el portal con su cuenta). */
+  var PASE_ACTIVO = false;
+  if (PASE_ACTIVO) {
+    try { ['lm_cta_ge', 'lm_cta_gp'].forEach(function (c) { if (new RegExp('(?:^|;\\s*)' + c + '=').test(document.cookie || '')) document.cookie = c + '=; max-age=0' + DOMINIO; }); } catch (e) {}
+    window.LMLatido = { app: app, grado: grado, portal: ES_PORTAL, pase: true };
+    return;
+  }
   window.LMLatido = { app: app, grado: grado, portal: ES_PORTAL };
 
   /* ---------- en el portal: la cuenta, a la cookie compartida ---------- */
