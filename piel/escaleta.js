@@ -303,6 +303,8 @@
   function formatea(b, grupo) {
     b = b || {};
     if (b.t2) return { t: b.t2, s: b.s2 || '' };   /* ya viene escrito así desde el iPad */
+    /* (10-dic-2026, Iago, 551.2, opción B) SOLUCIÓN DEL DICTADO al principio de la clase 2 de 2.º GP (bloque que manda el Diario) */
+    if (String(b.slot || '') === 'solucion-dictado') return { t: 'Solución del dictado' + (b.num ? ' ' + b.num : ''), s: 'Compárala con tu dictado corregido' };
     var slot = String(b.slot || ''), tit = tituloLimpio(b.tit || slot), sub = String(b.sub || ''), ast = quitarEmojis(b.ast || ''), lec = b.lecs || [];
     var nsub = (sub.match(/\b\d{1,3}\b/g) || []);
     if (/intro-ritmo/.test(slot) || /^ritmo intro/i.test(tit) || /^intro\b/i.test(tit)) {
@@ -448,7 +450,7 @@
   function bloquesDe(pub, grupo) {
     if (MEMO.pub === pub && MEMO.g === grupo) return MEMO.B;
     var l = (pub && Array.isArray(pub.bloques)) ? pub.bloques.filter(function (b) { return b && +b.m > 0 && b.slot !== '__no_clase'; }) : [];
-    MEMO.pub = pub; MEMO.g = grupo; MEMO.B = l.map(function (b) { var f = formatea(b, grupo); return { t: f.t, s: f.s, m: +b.m, tema: temaDe(b), lecs: lecsCampana(b, f), vid: videoDe(b), abre: !!(b.video && b.video.abre), det: (notaTxt(b) ? ['🗒 ' + notaTxt(b)] : []).concat(detalles(b, f)), nota: notaTxt(b) }; });   /* (16-oct-2026) vídeo */
+    MEMO.pub = pub; MEMO.g = grupo; MEMO.B = l.map(function (b) { var f = formatea(b, grupo); return { t: f.t, s: f.s, m: +b.m, tema: temaDe(b), lecs: lecsCampana(b, f), vid: videoDe(b), abre: !!(b.video && b.video.abre), sol: String(b.slot || '') === 'solucion-dictado', det: (notaTxt(b) ? ['🗒 ' + notaTxt(b)] : []).concat(detalles(b, f)), nota: notaTxt(b) }; });   /* (16-oct-2026) vídeo */
     /* (20-oct-2026, Iago: «el consejo de entonación y la lección de entonación me la digas en preparación de entonación… ese es el
        momento… y no después») la lección y la nota 🗒 de Entonación pasan a su Preparación (la de antes); en Entonación, ya no. */
     try {
@@ -1182,6 +1184,15 @@
     '#lme-video .lme-vx:hover{opacity:1}' +
     /* (16-oct-2026, tarde) didáctico: por debajo de la tarjeta (que sigue arriba) y la ✕ a la derecha */
     '#lme-video.lme-did{z-index:2147483590}' +
+    /* (10-dic-2026, 551.2) la ventana de la solución del dictado (maqueta B) */
+    '#lme-sol{position:fixed;inset:0;z-index:2147483590;background:linear-gradient(rgba(6,9,17,.84),rgba(6,9,17,.84)),url("' + BASE + 'fondo-apaisado.jpg") center/cover #070b14;font-family:' + F + '}' +
+    '#lme-sol .lme-sol-v{position:absolute;left:4.4vw;right:4.4vw;top:92px;bottom:28px;background:#fff;border:3px solid #f97316;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column}' +
+    '#lme-sol .lme-sol-c{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;background:#fff7ed;border-bottom:1.5px solid #fed7aa;color:#9a3412;font:800 20px/1.2 ' + F + '}' +
+    '#lme-sol .lme-sol-c small{margin-left:auto;font:600 14px/1 ' + F + ';color:#c2410c}' +
+    '#lme-sol .lme-sol-x{flex:none;width:34px;height:34px;border-radius:9px;border:1.5px solid #fdba74;background:#fff;color:#9a3412;font:700 16px/1 ' + F + ';cursor:pointer}' +
+    '#lme-sol .lme-sol-x:hover{background:#ffedd5}' +
+    '#lme-sol .lme-sol-i{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 18px}' +
+    '#lme-sol .lme-sol-i img{max-width:100%;max-height:100%;object-fit:contain;display:block}' +
     '#lme-video.lme-did .lme-vx{left:auto;right:14px;top:14px;transform:none}' +
     /* (20-oct-2026) el didáctico, como el vídeo de Teoría: caja 16:9 centrada sobre negro, ✕ arriba a la derecha */
     '#lme-video.lme-did{background:#050403;display:flex;align-items:center;justify-content:center}' +
@@ -1560,6 +1571,53 @@
     } catch (e) { return ''; }
   }
   var ABRE_HECHO = {};   /* (2-nov-2026) */
+  /* ---------- (10-dic-2026, Iago, decisión 551.2, opción B; maqueta en DIARIO-LOCAL/PROPUESTAS/solucion-dictado-551/) ----------
+     LA SOLUCIÓN DEL DICTADO, AL EMPEZAR LA CLASE 2. Si la escaleta trae el bloque «solucion-dictado» (lo manda el Diario solo si en
+     la clase 1 de esa semana hubo dictado), es la línea 1 de «Hoy en clase» y la primera actividad: a los 4 s de su cartel se
+     abre una ventana grande con la IMAGEN de la solución (sin notas ni nombres) y la tarjeta de la escaleta sigue arriba.
+     ✕ o Esc la cierran; «Abrir ›» la vuelve a abrir; al pasar a la actividad siguiente se cierra sola.
+     La imagen: la fila de suite_dictados_clase de la MISMA semana y curso (solucion_path) y, si no se puede leer, el nombre de
+     siempre (dictados_solucion/<curso>-<AAAA>-<SS>-fin.png), por dirección PÚBLICA del almacén «diario», como el dictado animado.
+     Si no hay imagen o no carga, la ventana no sale (el bloque queda como una actividad más). Para quitarlo: SOL_VENTANA = false. */
+  var SOL_VENTANA = true, SOL = { hecho: {}, url: {} };
+  function solPublica(ruta) { return SB + '/storage/v1/object/public/diario/' + String(ruta).split('/').map(encodeURIComponent).join('/'); }
+  function solRuta(c) {
+    var k = c.curso + '|' + c.anio + '|' + c.semana;
+    if (SOL.url[k]) return Promise.resolve(SOL.url[k]);
+    var porDefecto = 'dictados_solucion/' + c.curso + '-' + c.anio + '-' + c.semana + '-fin.png';
+    return fetch(SB + '/rest/v1/suite_dictados_clase?select=solucion_path&curso=eq.' + encodeURIComponent(c.curso) + '&anio=eq.' + encodeURIComponent(c.anio) +
+        '&semana_iso=eq.' + encodeURIComponent(c.semana) + '&limit=1', { cache: 'no-store', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON } })
+      .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      .then(function (d) { var p = (Array.isArray(d) && d[0] && d[0].solucion_path) ? String(d[0].solucion_path) : porDefecto;
+        var urls = [solPublica(p)]; if (p !== porDefecto) urls.push(solPublica(porDefecto)); return urls; });
+  }
+  function solCarga(urls, i) {
+    return new Promise(function (ok, ko) {
+      if (i >= urls.length) { ko(new Error('sin imagen')); return; }
+      var im = new Image(); im.onload = function () { ok(urls[i]); }; im.onerror = function () { solCarga(urls, i + 1).then(ok, ko); }; im.src = urls[i];
+    });
+  }
+  function solAbrir(c, espera) {
+    if (!SOL_VENTANA || !c) return;
+    var k = c.curso + '|' + c.anio + '|' + c.semana;
+    setTimeout(function () {
+      solRuta(c).then(function (urls) { return Array.isArray(urls) ? solCarga(urls, 0) : urls; }).then(function (u) {
+        SOL.url[k] = u; solCerrar();
+        var v = vista(ahora()), B = v && v.B, b = B && B[v.i];
+        if (!b || !b.sol) return;   /* ya no es su actividad */
+        var ov = D.createElement('div'); ov.id = 'lme-sol';
+        ov.innerHTML = '<div class="lme-sol-v"><div class="lme-sol-c"><span>🎼 Solución · ' + esc(String(b.t).replace(/^Solución del /, '').replace(/^d/, 'D')) + '</span>' +
+          '<small>el de la clase 1</small><button type="button" class="lme-sol-x" title="Cerrar (Esc)" aria-label="Cerrar">✕</button></div>' +
+          '<div class="lme-sol-i"><img alt="Solución del dictado"></div></div>';
+        ov.querySelector('img').src = u;
+        ov.querySelector('.lme-sol-x').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); solCerrar(); });
+        ['click', 'mousedown', 'pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { ov.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+        D.body.appendChild(ov);
+      }).catch(function (e) { try { console.warn('[escaleta] solución del dictado: no hay imagen', e && e.message); } catch (x) {} });
+    }, espera || 0);
+  }
+  function solCerrar() { var ov = $('lme-sol'); if (ov && ov.parentNode) ov.parentNode.removeChild(ov); }
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('lme-sol')) { e.preventDefault(); e.stopPropagation(); solCerrar(); } }, true);
   function mostrarCartel(v, quedan) {
     var B = v.B, b = B[v.i], n = B[v.i + 1]; if (!b || !montar()) return;
     UI.cartel.classList.remove('lme-descanso'); DESC.k = '';   /* (16-oct-2026, 19:00) el normal (si es un descanso, descanso() lo convierte) */
@@ -1573,6 +1631,7 @@
     var ir = null; try { ir = irA(b); } catch (e) {} CART.ir = ir; ver(UI.kIr, !!ir); if (ir) UI.kIr.title = ir.t;   /* (16-oct-2026) siempre el mismo botón, «Abrir ›» */
     alFrente(UI.cartel); UI.cartel.classList.remove('lme-recoge'); ver(UI.cartel, true); encaja(UI.kT, 150);   /* (16-oct-2026) alFrente */
     CART.hasta = Date.now() + quedan;
+    if (b.sol) { if (!SOL.hecho[v.c.clave]) { SOL.hecho[v.c.clave] = 1; solAbrir(v.c, 4000); } } else solCerrar();   /* (10-dic-2026, 551.2) */
     if (b.abre && b.vid && !ABRE_HECHO[b.vid.u]) {   /* (2-nov-2026) la circular del consejo escolar se abre sola, una vez */
       ABRE_HECHO[b.vid.u] = 1; var vA = b.vid;
       setTimeout(function () { try { if (!$('lme-video')) abrirVideo(vA); } catch (e) {} }, 4000);
@@ -1953,6 +2012,7 @@
   }
   function irA(b) {
     if (!b) return null;
+    if (b.sol) return { t: 'Abrir la solución', fn: function () { var v0 = vista(ahora()); if (v0 && v0.c) solAbrir(v0.c, 0); } };   /* (10-dic-2026, 551.2) */
     if (/^PreDict/.test(String(b.t || ''))) {   /* (21-oct-2026) PreDict Carrusel: también fuera del portal */
       var eC = PORTAL ? (D.querySelector('#ge-espiral') || D.querySelector('.topbar-right .carrusel-btn')) : null, gpC = carruselGP();
       if (eC) return { t: 'Abrir PreDict Carrusel', fn: function () { pulsa(eC); } };   /* en el portal, su botón (como antes) */
