@@ -80,3 +80,5 @@ Quién: conversación de SEGURIDAD, con las frases de Iago (16:40, «Publica el 
 - 11-dic-2026 19:00 · SEGURIDAD (Claude) · HECHO: index.html: caja negra del aula (bloque <script> al principio; solo se enciende donde haya entrado Tester/Protester y guarda solo en el aparato). Decisiones 631 y 633 de SEGURIDAD-DATOS-DIC-2026/DECISIONES.md. Deshacer: git revert de este commit.
 
 - 11-dic-2026 19:14 · SEGURIDAD (Claude) · HECHO: index.html: caja negra v2 (desglose de la espera inicial, latido solo en el ordenador del aula, se apaga sola el 1-feb-2027). Decisión 635. Deshacer: git revert de este commit.
+
+- 11-dic-2026 21:11 · SEGURIDAD (Claude) · HECHO: la publicación de este sitio pasa a un flujo propio (.github/workflows/pages.yml, mismo paso de Jekyll, plazo de publicar 30 min) y Settings → Pages → Source = GitHub Actions. Decisiones 636 y 639. Deshacer: Source = «Deploy from a branch» (main, /) y borrar el fichero.
