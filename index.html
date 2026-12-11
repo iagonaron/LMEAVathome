@@ -9,7 +9,7 @@
    (aquí solo está su huella). Con pase: lo del invitado + apuntes + medallas del curso + tareas de la semana.
    Las dos cuentas del PROFESOR (Tester/Protester, sin datos de alumnos) siguen entrando con nombre y contraseña.
    Deshacer: activo:false (quien ya perdió la sesión recordada vuelve a entrar con su nombre y su contraseña). */
-window.LM_PASE={activo:false,curso:'4ge',rpc:'4Ge',nombre:'4.º de Grado Elemental',ses:'lmeav_session',dia:'11 de diciembre',huella:'4093679f5000e2dd5cf5e4ae05ffea6b9996e830551788fcab76b028b5f4896b',sobres:[{"iv": "06cf3fe8f2be6d89ee64f08d", "c": "064f7fe64b843716dcb4f89cef9a60e7f637492a"}, {"iv": "985200da4f053ed3387e33ed", "c": "6128d3792c008333c3aacd164af6928f9b36141d"}]};
+window.LM_PASE={activo:true,curso:'4ge',rpc:'4Ge',nombre:'4.º de Grado Elemental',ses:'lmeav_session',dia:'11 de diciembre',huella:'4093679f5000e2dd5cf5e4ae05ffea6b9996e830551788fcab76b028b5f4896b',sobres:[{"iv": "85e9313925a35851e68668ae", "c": "14b40726d7e1ee69da99c877ba4592a2431c56c6"}, {"iv": "5c61492a6b56efd4f7713106", "c": "def42116408cdc262ffa08a29907f0feb377a45a"}]};
 (function(){var P=window.LM_PASE;if(!P.activo)return;
   try{var s=JSON.parse(localStorage.getItem(P.ses)||'null');
     if(s&&s.id){

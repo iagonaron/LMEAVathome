@@ -49,7 +49,7 @@
      entrando en el portal, que no usa la cookie. NO se toca lm_vol_cuenta (lo usa el profesor con Protester en los portales
      temáticos del aula): a las cuentas de alumnos las para la nube al congelarlas (paso E).
      Deshacer: PASE_ACTIVO=false (la cookie vuelve a ponerse sola cuando el alumno entra en el portal con su cuenta). */
-  var PASE_ACTIVO = false;
+  var PASE_ACTIVO = true;
   if (PASE_ACTIVO) {
     try { ['lm_cta_ge', 'lm_cta_gp'].forEach(function (c) { if (new RegExp('(?:^|;\\s*)' + c + '=').test(document.cookie || '')) document.cookie = c + '=; max-age=0' + DOMINIO; }); } catch (e) {}
     window.LMLatido = { app: app, grado: grado, portal: ES_PORTAL, pase: true };
