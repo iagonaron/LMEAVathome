@@ -255,7 +255,11 @@
     if (libros) barra.appendChild(cuadro('lm-ic-libros', 'book', 'Libros del aula', function (b) {
       abrirMenu(b, LIBROS.map(function (l) { return { t: l[1], fn: function () { abrirLibro(l[0]); } }; }));
     }, true));
-    if (intros.length || resR || exmOpsRitmo().length) barra.appendChild(cuadro('lm-ic-ritmo', 'metronomo', exmOpsRitmo().length ? (GP ? 'Examen de ritmo entonado y resultados' : 'Examen de ritmo y resultados') : GP ? 'Ritmo entonado · intro activa y resultados' : 'Ritmo · intro activa y resultados', function (b) {
+    /* (11-dic-2026, Iago 10:21, SEGURIDAD · decisión 590) SIN «RESULTADOS» en el metrónomo y en la clave de sol: las notas ya no están en
+       la nube (se corrige en el Diario local y los resultados se enseñan desde el Mac), así que esas opciones no enseñarían nada nuevo.
+       Volver a ponerlas: SIN_RES = false. */
+    var SIN_RES = true;
+    if (intros.length || resR || exmOpsRitmo().length) barra.appendChild(cuadro('lm-ic-ritmo', 'metronomo', SIN_RES ? (exmOpsRitmo().length ? (GP ? 'Examen de ritmo entonado' : 'Examen de ritmo') : GP ? 'Ritmo entonado · intro activa' : 'Ritmo · intro activa') : exmOpsRitmo().length ? (GP ? 'Examen de ritmo entonado y resultados' : 'Examen de ritmo y resultados') : GP ? 'Ritmo entonado · intro activa y resultados' : 'Ritmo · intro activa y resultados', function (b) {
       var ops = exmOpsRitmo();   /* (6-nov-2026) semana de exámenes: «Examen de ritmo entonado» arriba */
       /* (3-dic-2026, Iago en el aula) «lo de ver intro 2.1 y lecciones a evaluar no tiene ningún sentido. Es una semana en la que
          solo vamos a hacer examen»: en semana de exámenes el metrónomo solo ofrece el examen (y Resultados), como el diapasón. */
@@ -281,17 +285,17 @@
           } else ops.push({ t: 'Lecciones a evaluar', s: 'Elige las lecciones', fn: function () { LD.elegir(); } });
         } } catch (e) {}
       var rr = q('#rs-mini .rs-btn.verde') || q('#rs-mini .rs-btn.violeta');
-      if (rr) ops.push({ t: 'Resultados', s: GP ? 'Ritmo entonado · pantalla de corrección' : 'Pantalla de corrección de ritmo', fn: function () { pulsa(q('#rs-mini .rs-btn.verde') || q('#rs-mini .rs-btn.violeta')); } });
+      if (rr && !SIN_RES) ops.push({ t: 'Resultados', s: GP ? 'Ritmo entonado · pantalla de corrección' : 'Pantalla de corrección de ritmo', fn: function () { pulsa(q('#rs-mini .rs-btn.verde') || q('#rs-mini .rs-btn.violeta')); } });
       abrirMenu(b, ops);
     }, true));
     /* (29-sep-2026, tarde) GE: «Lección activa · N» (el libro de entonación, sección 17) y «Resultados» */
     var exI = GP ? exmOpsEnto() : [];   /* (8-nov-2026) GP en semana de exámenes: la clave de sol sale aunque no haya resultados de entonación */
-    if (resE || exI.length) {
-      barra.appendChild(cuadro('lm-ic-ento', 'clavesol', GP ? (exI.length ? 'Examen de Intervalia PRO y resultados' : 'Entonación · resultados') : 'Entonación · lección activa y resultados', function (b) {
+    if ((resE && !(SIN_RES && GP)) || exI.length) {   /* en GP la clave de sol solo abría «Resultados»: sin ellos, solo sale en semana de exámenes */
+      barra.appendChild(cuadro('lm-ic-ento', 'clavesol', GP ? (exI.length ? (SIN_RES ? 'Examen de Intervalia PRO' : 'Examen de Intervalia PRO y resultados') : 'Entonación · resultados') : (SIN_RES ? 'Entonación · lección activa' : 'Entonación · lección activa y resultados'), function (b) {
         if (GP) {
           var ops = exmOpsEnto(), rz = q('#rs-mini .rs-btn.azul');
           if (!ops.length) { pulsa(rz); return; }
-          if (rz) ops.push({ t: 'Resultados', s: 'Pantalla de corrección de entonación', fn: function () { pulsa(q('#rs-mini .rs-btn.azul')); } });
+          if (rz && !SIN_RES) ops.push({ t: 'Resultados', s: 'Pantalla de corrección de entonación', fn: function () { pulsa(q('#rs-mini .rs-btn.azul')); } });
           abrirMenu(b, ops); return;
         }
         menuEntonacion(b);
@@ -1650,15 +1654,16 @@
 
   /* ---- el menú del cuadro de Entonación (sección 9): «Lección activa · N» y «Resultados» ---- */
   function menuEntonacion(b) {
-    var res = { t: 'Resultados', s: 'Pantalla de corrección de entonación', fn: function () { pulsa(q('#rs-mini .rs-btn.azul')); } };
+    var res0 = { t: 'Resultados', s: 'Pantalla de corrección de entonación', fn: function () { pulsa(q('#rs-mini .rs-btn.azul')); } };
+    var res = [];   /* (11-dic-2026, decisión 590) sin «Resultados»; volver a ponerlo: res = [res0] */
     var exE = exmOpsEnto();   /* (6-nov-2026) sección 21: semana de exámenes → «Lección de examen» arriba */
     if (EN.datos && !EN.cargando) {
-      abrirMenu(b, exE.concat([opLeccion(EN.datos), res]));
+      abrirMenu(b, exE.concat([opLeccion(EN.datos)], res));
       if (Date.now() - EN.t > 5 * 60e3) enCargar(true);
       return;
     }
-    abrirMenu(b, exE.concat([{ t: 'Lección activa', s: 'Buscando la de esta semana…', fn: function () { enCargar().then(function (x) { if (x && x.leccion && enPaginas(x.leccion) && x.pdf) abrirEnto(x); }); } }, res]));
-    enCargar().then(function (x) { if (_menu && _menu._de === b) { cerrarMenu(); abrirMenu(b, exE.concat([opLeccion(x), res])); } });
+    abrirMenu(b, exE.concat([{ t: 'Lección activa', s: 'Buscando la de esta semana…', fn: function () { enCargar().then(function (x) { if (x && x.leccion && enPaginas(x.leccion) && x.pdf) abrirEnto(x); }); } }], res));
+    enCargar().then(function (x) { if (_menu && _menu._de === b) { cerrarMenu(); abrirMenu(b, exE.concat([opLeccion(x)], res)); } });
   }
   function opLeccion(d) {
     if (!d || d.error) return { t: 'Lección activa', s: 'No se ha podido leer la semana · tocar para reintentar', fn: function () {
