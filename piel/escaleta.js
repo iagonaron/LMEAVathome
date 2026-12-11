@@ -304,7 +304,8 @@
     b = b || {};
     if (b.t2) return { t: b.t2, s: b.s2 || '' };   /* ya viene escrito así desde el iPad */
     /* (10-dic-2026, Iago, 551.2, opción B) SOLUCIÓN DEL DICTADO al principio de la clase 2 de 2.º GP (bloque que manda el Diario) */
-    if (String(b.slot || '') === 'solucion-dictado') return { t: 'Solución del dictado' + (b.num ? ' ' + b.num : ''), s: 'Compárala con tu dictado corregido' };
+    /* (C0, 11-dic-2026, decisión 570.3 y nota de SEGURIDAD de las 07:35) el bloque pasa a «Entrega y corrección del dictado» */
+    if (String(b.slot || '') === 'solucion-dictado') return { t: 'Entrega y corrección del dictado' + (b.num ? ' ' + b.num : ''), s: 'Compara tu dictado corregido con la solución' };
     var slot = String(b.slot || ''), tit = tituloLimpio(b.tit || slot), sub = String(b.sub || ''), ast = quitarEmojis(b.ast || ''), lec = b.lecs || [];
     var nsub = (sub.match(/\b\d{1,3}\b/g) || []);
     if (/intro-ritmo/.test(slot) || /^ritmo intro/i.test(tit) || /^intro\b/i.test(tit)) {
