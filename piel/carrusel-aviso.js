@@ -110,7 +110,11 @@
      partidas está vacía y el avatar se guarda en el aparato (cookie lm_av_ge / lm_av_gp de .lmathome.es, que también lee el juego,
      y localStorage co_avatar). Las cuentas del profesor siguen como antes. Deshacer: git revert de este cambio. */
   var PASE_C = { id: 'tu', nombre: 'Tú', estado: 'validado', pase: true }, AV_COOKIE = 'lm_av_' + (GP ? 'gp' : 'ge');
-  function conPase() { try { return !!(window.LMPase && window.LMPase.tiene() && !ses()); } catch (e) { return false; } }
+  /* (11-dic-2026, 12:50, SEGURIDAD · arreglo) antes pedía «sin sesión», y en los aparatos donde queda guardada una cuenta antigua
+     (ya suspendida) el botón no salía. Ahora, igual que el portal (paseEsProfe): con pase, solo las cuentas del profesor siguen
+     el camino de las cuentas; cualquier otra sesión guardada se ignora y no se manda a la nube. */
+  function sesProfe() { try { var s = ses(); return !!(s && s.id && /tester/.test(String(s.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())); } catch (e) { return false; } }
+  function conPase() { try { return !!(window.LMPase && window.LMPase.tiene() && !sesProfe()); } catch (e) { return false; } }
   function avPaseLee() {
     try { var m = (document.cookie || '').match(new RegExp('(?:^|;\\s*)' + AV_COOKIE + '=([^;]+)')); if (m) { var c = JSON.parse(decodeURIComponent(m[1])); if (c && typeof c === 'object') return c; } } catch (e) {}
     try { var c2 = JSON.parse(localStorage.getItem('co_avatar') || 'null'); if (c2 && typeof c2 === 'object') return c2; } catch (e) {}
@@ -120,7 +124,7 @@
     try { localStorage.setItem('co_avatar', JSON.stringify(cfg)); } catch (e) {}
     try { var v = encodeURIComponent(JSON.stringify(cfg)); if (v.length < 3500) document.cookie = AV_COOKIE + '=' + v + '; path=/; max-age=31536000; SameSite=Lax' + (/(^|\.)lmathome\.es$/i.test(location.hostname) ? '; domain=.lmathome.es' : '') + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
   }
-  function cuenta() { var s = ses(); if (s && s.id && s.estado === 'validado') return s; return conPase() ? PASE_C : null; }
+  function cuenta() { if (conPase()) return PASE_C; var s = ses(); if (s && s.id && s.estado === 'validado') return s; return null; }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
   function esTester() { var s = ses(); return !!(s && /tester/.test(norm(s.nombre))); }
   function cerrado() { if (ABIERTO === true) return false; return Date.now() < ABRE && !esTester(); }
