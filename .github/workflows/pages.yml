@@ -1,10 +1,11 @@
-# Publicación del portal de GE en GitHub Pages CON EL PLAZO AMPLIADO.
-# (11-dic-2026 · SEGURIDAD, con el «haz A» de Iago; decisiones 636 y 639 de SEGURIDAD-DATOS-DIC-2026/DECISIONES.md)
-# Por qué existe: el sitio pesa 1,6 GB y el flujo automático de GitHub («pages build and deployment») corta el paso de
-# publicar a los 10 minutos; el 11-dic falló 5 de 9 veces. Este flujo hace LO MISMO (mismo paso de Jekyll, mismo
-# resultado publicado) pero deja 30 minutos al paso de publicar.
+# Publicación del portal de GE en GitHub Pages, CON REINTENTOS.
+# (11-dic-2026 · SEGURIDAD, con el «haz A» de Iago; decisiones 636, 639, 640 y 641 de SEGURIDAD-DATOS-DIC-2026/DECISIONES.md)
+# Por qué existe: el sitio pesa 1,6 GB (GitHub admite 1 GB) y a veces GitHub corta el paso de publicar a los 10 minutos;
+# el 11-dic falló 5 de 9 veces. Ese plazo NO se puede ampliar (GitHub lo recorta a 10 minutos). Este flujo hace LO MISMO
+# que el automático (mismo paso de Jekyll, mismo resultado publicado), pero si el paso de publicar se corta lo vuelve a
+# intentar solo, hasta 3 veces, sin reconstruir nada. El arreglo de fondo es aligerar el sitio por debajo de 1 GB.
 # Para volver a lo de antes: Settings → Pages → Source = «Deploy from a branch» (main, / (root)) y borrar este fichero.
-name: Publicar el portal (plazo ampliado)
+name: Publicar el portal (con reintentos)
 
 on:
   push:
@@ -41,10 +42,17 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://ge.lmathome.es/
     steps:
-      - name: Publicar en GitHub Pages (hasta 30 minutos)
-        id: deployment
+      - name: Publicar en GitHub Pages (intento 1)
+        id: intento1
+        continue-on-error: true
         uses: actions/deploy-pages@v4
-        with:
-          timeout: 1800000
+      - name: Publicar en GitHub Pages (intento 2, solo si el 1 se cortó)
+        id: intento2
+        if: steps.intento1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Publicar en GitHub Pages (intento 3, solo si el 2 se cortó)
+        if: steps.intento1.outcome == 'failure' && steps.intento2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
