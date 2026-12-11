@@ -76,3 +76,5 @@ Quién: conversación de SEGURIDAD, con las frases de Iago (16:40, «Publica el 
 (11-dic-2026, 16:54, SEGURIDAD) El despliegue del commit f85d8c2 falló en el paso «Deploy to GitHub Pages» (el sitio pesa mucho y a veces se pasa de tiempo). Este apunte solo sirve para lanzar otro despliegue con lo mismo.
 
 - 11-dic-2026 18:28 · SEGURIDAD (Claude) · HECHO: index.html: con pase, la campana abre el panel «Tus notificaciones» (modo pase: paseModo/paseLista), ficha en papel con lmFichaNoTengo, Tester/Protester ven la ficha y las lecciones como los alumnos. Decisiones 624–627 de SEGURIDAD-DATOS-DIC-2026/DECISIONES.md. Deshacer: git revert de este commit.
+
+- 11-dic-2026 19:00 · SEGURIDAD (Claude) · HECHO: index.html: caja negra del aula (bloque <script> al principio; solo se enciende donde haya entrado Tester/Protester y guarda solo en el aparato). Decisiones 631 y 633 de SEGURIDAD-DATOS-DIC-2026/DECISIONES.md. Deshacer: git revert de este commit.
