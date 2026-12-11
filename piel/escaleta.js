@@ -305,7 +305,7 @@
     if (b.t2) return { t: b.t2, s: b.s2 || '' };   /* ya viene escrito así desde el iPad */
     /* (10-dic-2026, Iago, 551.2, opción B) SOLUCIÓN DEL DICTADO al principio de la clase 2 de 2.º GP (bloque que manda el Diario) */
     /* (C0, 11-dic-2026, decisión 570.3 y nota de SEGURIDAD de las 07:35) el bloque pasa a «Entrega y corrección del dictado» */
-    if (String(b.slot || '') === 'solucion-dictado') return { t: 'Entrega y corrección del dictado' + (b.num ? ' ' + b.num : ''), s: 'Compara tu dictado corregido con la solución' };
+    if (String(b.slot || '') === 'solucion-dictado') return { t: 'Entrega y resultados del dictado' + (b.num ? ' ' + b.num : ''), s: 'Recoge tu dictado corregido' };   /* (11-dic-2026, Iago 10:32, decisión 593) un hito más de la clase, sin ventana: los resultados se enseñan desde el Mac */
     var slot = String(b.slot || ''), tit = tituloLimpio(b.tit || slot), sub = String(b.sub || ''), ast = quitarEmojis(b.ast || ''), lec = b.lecs || [];
     var nsub = (sub.match(/\b\d{1,3}\b/g) || []);
     if (/intro-ritmo/.test(slot) || /^ritmo intro/i.test(tit) || /^intro\b/i.test(tit)) {
@@ -1580,7 +1580,7 @@
      La imagen: la fila de suite_dictados_clase de la MISMA semana y curso (solucion_path) y, si no se puede leer, el nombre de
      siempre (dictados_solucion/<curso>-<AAAA>-<SS>-fin.png), por dirección PÚBLICA del almacén «diario», como el dictado animado.
      Si no hay imagen o no carga, la ventana no sale (el bloque queda como una actividad más). Para quitarlo: SOL_VENTANA = false. */
-  var SOL_VENTANA = true, SOL = { hecho: {}, url: {} };
+  var SOL_VENTANA = false, SOL = { hecho: {}, url: {} };   /* (11-dic-2026, Iago 10:32, decisión 593) sin la ventana de la solución en el portal; volver a ponerla: true */
   function solPublica(ruta) { return SB + '/storage/v1/object/public/diario/' + String(ruta).split('/').map(encodeURIComponent).join('/'); }
   function solRuta(c) {
     var k = c.curso + '|' + c.anio + '|' + c.semana;
