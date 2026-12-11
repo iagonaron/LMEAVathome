@@ -18,7 +18,7 @@
   if (window.__lmCarrAviso) return; window.__lmCarrAviso = 1;
   var GP = /(^|\.)gp\.lmathome\.es$/i.test(location.hostname) || /lmpro/i.test(location.pathname);
   var MI_SRC = (document.currentScript && document.currentScript.src) || '';
-  var AV3_V = '20261126a';   /* (20-nov 23:10) para cargar avatar3.js de la misma carpeta */
+  var AV3_V = '20261211a';   /* (20-nov 23:10) para cargar avatar3.js de la misma carpeta */
   /* (20-nov-2026, C1) también en el portal GP: «Carrusel PRO Online» (se abre el martes 24-nov a las 20:00) */
   var NOMBRE = GP ? 'Carrusel PRO Interactivo' : 'Carrusel Interactivo'   /* (5-dic-2026, Iago) ya no es «Online»: no se juega con otros */, SESION = GP ? 'lmpro_session' : 'lmeav_session';
   /* (20-nov-2026 20:36, Iago) en GP el botón ya lo ven todos, con «Disponible a partir del martes 24 a las 20:00»; se abre solo
@@ -104,7 +104,23 @@
   }
 
   function ses() { try { return JSON.parse(localStorage.getItem(SESION) || 'null') || window.__LM_SES || null; } catch (e) { return window.__LM_SES || null; } }
-  function cuenta() { var s = ses(); return (s && s.id && s.estado === 'validado') ? s : null; }
+  /* ===== (11-dic-2026, SEGURIDAD · decisión 585, Iago 09:51) CARRUSEL INDIVIDUAL SIN CUENTA =====
+     Con el pase de curso y sin sesión, el botón del carrusel sale igual y abre la misma ventana («Iniciar partida» + tu avatar con
+     «Personalizar»), pero el jugador es «Tú»: sin nombre, sin instrumento y sin cuenta. Aquí NO se llama a la nube: la lista de
+     partidas está vacía y el avatar se guarda en el aparato (cookie lm_av_ge / lm_av_gp de .lmathome.es, que también lee el juego,
+     y localStorage co_avatar). Las cuentas del profesor siguen como antes. Deshacer: git revert de este cambio. */
+  var PASE_C = { id: 'tu', nombre: 'Tú', estado: 'validado', pase: true }, AV_COOKIE = 'lm_av_' + (GP ? 'gp' : 'ge');
+  function conPase() { try { return !!(window.LMPase && window.LMPase.tiene() && !ses()); } catch (e) { return false; } }
+  function avPaseLee() {
+    try { var m = (document.cookie || '').match(new RegExp('(?:^|;\\s*)' + AV_COOKIE + '=([^;]+)')); if (m) { var c = JSON.parse(decodeURIComponent(m[1])); if (c && typeof c === 'object') return c; } } catch (e) {}
+    try { var c2 = JSON.parse(localStorage.getItem('co_avatar') || 'null'); if (c2 && typeof c2 === 'object') return c2; } catch (e) {}
+    return null;
+  }
+  function avPaseGuarda(cfg) {
+    try { localStorage.setItem('co_avatar', JSON.stringify(cfg)); } catch (e) {}
+    try { var v = encodeURIComponent(JSON.stringify(cfg)); if (v.length < 3500) document.cookie = AV_COOKIE + '=' + v + '; path=/; max-age=31536000; SameSite=Lax' + (/(^|\.)lmathome\.es$/i.test(location.hostname) ? '; domain=.lmathome.es' : '') + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {}
+  }
+  function cuenta() { var s = ses(); if (s && s.id && s.estado === 'validado') return s; return conPase() ? PASE_C : null; }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
   function esTester() { var s = ses(); return !!(s && /tester/.test(norm(s.nombre))); }
   function cerrado() { if (ABIERTO === true) return false; return Date.now() < ABRE && !esTester(); }
@@ -117,6 +133,7 @@
   }
   async function lista() {
     var c = cuenta(); if (!c) return null;
+    if (c.pase) { ABIERTO = true; ABIERTO_DE = c.id; return []; }   /* (11-dic-2026) sin cuenta: no se pregunta a la nube */
     if (INDIVIDUAL && ABIERTO === true && ABIERTO_DE === c.id) return [];
     try {
       var r = await fetch(SBU + '/rest/v1/rpc/suite_cr_lista', { method: 'POST', headers: { 'apikey': SBK, 'Authorization': 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_cuenta: c.id }) });
@@ -150,6 +167,11 @@
 
   /* ---- red ---- */
   async function rpcA(fn, args) {
+    if (conPase()) {   /* (11-dic-2026) sin cuenta: ninguna llamada a la nube */
+      if (fn === 'suite_cr_mi_avatar') return { ok: true, cfg: avPaseLee(), nombre: 'Tú', ins: null, profe: false };
+      if (fn === 'suite_cr_avatar_guardar') { avPaseGuarda(args && args.p_cfg); return { ok: true, cfg: args && args.p_cfg }; }
+      return { ok: false, error: 'sin_cuenta' };
+    }
     try {
       var r = await fetch(SBU + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'apikey': SBK, 'Authorization': 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
       if (!r.ok) return { ok: false, error: 'http_' + r.status }; return await r.json();
@@ -756,7 +778,7 @@
   }
   function abreEditor() {
     var c = cuenta(); if (!c || !window.AV3 || !MIAV) return;
-    AV3.editor({ cfg: MIAV.cfg || AV3.porDefecto(c.id), nombre: miNom(), ins: (window.AV_INSTR && AV_INSTR[MIAV.ins]) || null,
+    AV3.editor({ cfg: MIAV.cfg || AV3.porDefecto(c.id), nombre: miNom(), ins: (window.AV_INSTR && AV_INSTR[MIAV.ins]) || null, sinIns: !!c.pase,
       onGuardar: async function (cfg, insNom) { var r = await rpcA('suite_cr_avatar_guardar', { p_cuenta: c.id, p_cfg: cfg });
         if (!(r && r.ok)) return false;
         MIAV.cfg = r.cfg; try { localStorage.setItem('co_avatar', JSON.stringify(r.cfg)); } catch (e) {}
