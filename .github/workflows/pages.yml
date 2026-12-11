@@ -1,0 +1,50 @@
+# Publicación del portal de GE en GitHub Pages CON EL PLAZO AMPLIADO.
+# (11-dic-2026 · SEGURIDAD, con el «haz A» de Iago; decisiones 636 y 639 de SEGURIDAD-DATOS-DIC-2026/DECISIONES.md)
+# Por qué existe: el sitio pesa 1,6 GB y el flujo automático de GitHub («pages build and deployment») corta el paso de
+# publicar a los 10 minutos; el 11-dic falló 5 de 9 veces. Este flujo hace LO MISMO (mismo paso de Jekyll, mismo
+# resultado publicado) pero deja 30 minutos al paso de publicar.
+# Para volver a lo de antes: Settings → Pages → Source = «Deploy from a branch» (main, / (root)) y borrar este fichero.
+name: Publicar el portal (plazo ampliado)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bajar el repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Pages
+        uses: actions/configure-pages@v5
+      - name: Construir con Jekyll (igual que el flujo automático)
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Empaquetar el sitio
+        uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages (hasta 30 minutos)
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1800000
