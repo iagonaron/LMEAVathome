@@ -238,7 +238,28 @@
           if(!x2){ var mm=String(n.key).match(/^([a-g])(#|b)?\/(\d)/); if(mm){ var kk=mm[1]+mm[3], want=mm[2]||'n', inKey=(KEY_ACCIDENTALS[ph.keysig]||{})[mm[1]]||'n';
             var cur=(kk in acc)?acc[kk]:inKey; acc[kk]=want; var prec=(J.precauciones||[]).some(function(t){ return String(t).split(/\s+/)[0]===lb.c+'.'+(ni+1); }); if(want!==cur || prec) sn.addModifier(new VF.Accidental(want),0); } }
           vfDe[lb.c+'.'+ni]=sn; return sn; });
-        var beams=(m.beams||[]).map(function(g){ return new VF.Beam(g.map(function(k){ return vf[k]; }),false); });
+        /* (11-dic-2026, Iago en el aula, 16:35 · SEGURIDAD) BARRAS Y SILENCIOS: VexFlow trata el silencio de dentro de un grupo como una
+           figura más y le pasaba por encima la barra de semicorcheas («corchea · silencio de semicorchea · semicorcheas»: la segunda
+           barra llegaba hasta el silencio). Ahora la barra principal sigue uniendo el grupo entero y las barras de semicorchea (y
+           más cortas) solo unen NOTAS seguidas; una nota sola junto a un silencio lleva su cabo hacia ese silencio. Los grupos sin
+           silencios se dibujan exactamente como antes. */
+        var lbBarra=function(notas){ var bm=new VF.Beam(notas,false);
+          try{ if(notas.some(function(n){ return n.isRest && n.isRest(); })){ var orig=bm.getBeamLines;
+            bm.getBeamLines=function(dur){ var d=parseInt(dur,10); if(!(d>=8)) return orig.call(this,dur);
+              var T=16384/d, P=(this.render_options&&this.render_options.partial_beam_length)||10, ns=this.notes, out=[], i=0;
+              var sil=function(n){ return !!(n && n.isRest && n.isRest()); };
+              var lleva=function(n){ return !!n && !sil(n) && n.getIntrinsicTicks()<T; };
+              var X=function(n){ return n.getStemX()-(VF.Stem&&VF.Stem.WIDTH?VF.Stem.WIDTH:1.5)/2; };
+              while(i<ns.length){ if(!lleva(ns[i])){ i++; continue; }
+                var a0=i; while(i+1<ns.length && lleva(ns[i+1])) i++;
+                if(i>a0) out.push({start:X(ns[a0]), end:X(ns[i])});
+                else { var x0=X(ns[a0]), ant=ns[a0-1], sig=ns[a0+1], izq;
+                  if(sil(ant) && ant.getIntrinsicTicks()<T) izq=true; else if(sil(sig) && sig.getIntrinsicTicks()<T) izq=false; else izq=a0>0;
+                  out.push({start:x0, end:izq?x0-P:x0+P}); }
+                i++; }
+              return out; }; } }catch(e){}
+          return bm; };
+        var beams=(m.beams||[]).map(function(g){ return lbBarra(g.map(function(k){ return vf[k]; })); });
         var tups=(m.tuplets||[]).map(function(t,ti){ var tl=(J._tres||[]).filter(function(x){ return x.c===lb.c; })[ti]||{};
           try{ var op={num_notes:t.group.ratioNum,notes_occupied:t.group.ratioDen,ratioed:!!tl.ratio}; if(tl.abajo || (!tl.arriba && (lb.stems[t.idx[0]]||1)===-1)) op.location=-1; if(tl.cifra===false){ op.bracketed=false; } var tu=new VF.Tuplet(t.idx.map(function(k){ return vf[k]; }),op); if(tl.cifra===false){ tu.draw=function(){}; } return tu; }catch(e){ return null; } }).filter(Boolean);
         var voice=voiceOf(m); if(cdz && vf[cdz.n-1]){ var tk=vf.slice(); try{ tk.splice(cdz.n-1,0,new VF.ClefNote(cdz.clave,'small')); }catch(e){} voice.addTickables(tk); } else voice.addTickables(vf);
@@ -792,7 +813,9 @@
         var ult=JSON.stringify(store,sinProf), profT=null, profUlt=null;
         var subeProf=function(t){ try{ if(!PROFE || cta==='local' || t===profUlt) return; profUlt=t;
             lbRpc('suite_libro_anot_clase_guardar',{p_cuenta:cta,p_grado:GR_ANOT,p_leccion:J.n,p_datos:JSON.parse(t)}).then(function(r){
-              if(r && r.ok){ var ch=document.getElementById('lbProfOk'); if(!ch){ ch=document.createElement('div'); ch.id='lbProfOk'; ch.style.cssText='position:fixed;left:66px;bottom:14px;z-index:60;padding:8px 13px;border-radius:10px;background:rgba(10,16,28,.72);border:1px solid #4ade80;color:#e5e7eb;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;pointer-events:none;transition:opacity .4s'; document.body.appendChild(ch); }
+              /* (11-dic-2026, Iago 16:40) los apuntes se siguen guardando para el aula («Lecciones a evaluar»), pero ya sin el cartelito
+                 «Apuntes guardados para…» (sin cuentas, los alumnos no los ven en casa). Volver a enseñarlo: window.LB_CARTEL_APUNTES=true. */
+              if(r && r.ok && window.LB_CARTEL_APUNTES){ var ch=document.getElementById('lbProfOk'); if(!ch){ ch=document.createElement('div'); ch.id='lbProfOk'; ch.style.cssText='position:fixed;left:66px;bottom:14px;z-index:60;padding:8px 13px;border-radius:10px;background:rgba(10,16,28,.72);border:1px solid #4ade80;color:#e5e7eb;font:700 13px/1 "Helvetica Neue",Arial,sans-serif;pointer-events:none;transition:opacity .4s'; document.body.appendChild(ch); }
                 ch.textContent='📌 Apuntes guardados para '+String(r.grupo).replace(/^4/,'4.º ').replace(/^2Gp/,'2.º GP '); ch.style.opacity='1'; clearTimeout(ch._t); ch._t=setTimeout(function(){ ch.style.opacity='0.35'; },2500); } }).catch(function(){ profUlt=null; }); }catch(e){} };
         var graba=function(){ if(EVAL) return; try{ var t=JSON.stringify(store,sinProf); if(t!==ult){ localStorage.setItem(CLAVE_ANOT,t); ult=t; clearTimeout(profT); profT=setTimeout(function(){ subeProf(t); },2500); } }catch(e){} };
         /* alumno: traer los apuntes de su grupo y ponerlos (por defecto, encendidos) */
