@@ -72,3 +72,5 @@ Quién: conversación de SEGURIDAD, con la frase de Iago (12:51, «Publica el pa
 
 ## 11-dic-2026 · SEGURIDAD · HECHO al verificar (ver DECISIONES 616–617) · LECCIONES DEL LIBRO EN DIGITAL: barras con silencios y cartelito de apuntes
 Quién: conversación de SEGURIDAD, con las frases de Iago (16:40, «Publica el arreglo de las barras de las lecciones» y «deja los apuntes sólo para el aula»). Base: 6a56032 (comprobada justo antes). Qué: lecciones-libro/libro/libro.js: (1) lbBarra(): en los grupos con silencios, la barra principal une el grupo y las de semicorchea (y más cortas) solo unen notas seguidas; una nota sola junto a un silencio lleva el cabo hacia el silencio; los grupos sin silencios, como antes. (2) el cartelito «📌 Apuntes guardados para <grupo>» ya no se enseña (los apuntes se siguen guardando para «Lecciones a evaluar»). lecciones-libro/index.html pide libro.js?v=37. Deshacer: git revert de este commit.
+
+(11-dic-2026, 16:54, SEGURIDAD) El despliegue del commit f85d8c2 falló en el paso «Deploy to GitHub Pages» (el sitio pesa mucho y a veces se pasa de tiempo). Este apunte solo sirve para lanzar otro despliegue con lo mismo.
