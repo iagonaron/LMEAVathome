@@ -633,7 +633,7 @@
   var AULA_SOLO_PREVIA_E_INDICE = true;
   function enAula(t) {
     var v = vista(t);
-    if (AULA_SOLO_PREVIA_E_INDICE && (v.fase === 'clase' || v.fase === 'fin' || v.fase === 'acabada' || v.fase === 'sin' || (v.fase === 'parada' && v.desde >= 0))) return { fase: 'nada' };
+    if (AULA_SOLO_PREVIA_E_INDICE && (v.fase === 'clase' || v.fase === 'fin' || v.fase === 'acabada' || v.fase === 'sin' || (v.fase === 'parada' && v.desde >= 0))) return { fase: 'nada', enClase: v.fase !== 'acabada' };
     return v;
   }
   function vista(t) {
@@ -2321,7 +2321,7 @@
     if (!forzar && ANT.nada && t < ANT.nada) return;   /* sin clase: se mira cada 2 s */
     var v = enAula(t);
     ANT.nada = (v.fase === 'nada' || v.fase === 'acabada') ? t + 2000 : 0;
-    if (ANT.nada) { despierto(false); callarBateria(true); }
+    if (ANT.nada) { if (!v.enClase) despierto(false); callarBateria(true); }   /* (24-dic) en clase, la salida de sonido sigue despierta, como antes */
     if (PV.caja && !/^(antes|entrada|cuenta|indice)$/.test(v.fase) && !(v.fase === 'parada' && v.desde < 0) && !(EMPIEZA && EMPIEZA.hasta > Date.now()) && Date.now() - PV.visto > 5000) pvQuita();   /* (17-oct-2026) la previa, fuera */
     if (v.fase === 'nada' && !UI) return;
     if (!montar()) return;

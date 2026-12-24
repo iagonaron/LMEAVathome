@@ -86,3 +86,5 @@ Quién: conversación de SEGURIDAD, con las frases de Iago (16:40, «Publica el 
 - 11-dic-2026 22:07 · SEGURIDAD (Claude) · HECHO: retiradas de piel/avisos/actitud/ las versiones viejas del vídeo de actitud (v2–v6, 4K y las primeras sin número: 211 trozos, 811 MB) por orden de Iago («Retira las versiones viejas», 11-dic 22:06). Se conserva la v7 y todo lo demás de la carpeta. El sitio baja de 1,6 GB a unos 0,85 GB (GitHub admite 1 GB). Decisión 642. Deshacer: git revert de este commit.
 
 - 24-dic-2026 17:26 · HECHO · Claude (SEGURIDAD) · piel/escaleta.js + piel/lm-piel.js (versión): la escaleta deja de verse en la pantalla del aula durante la clase y al acabar (quedan previa e índice; vista() y sus datos siguen igual). Orden de Iago del 24-dic. Deshacer: AULA_SOLO_PREVIA_E_INDICE = false y subir la versión, o git revert de este commit.
+
+- 24-dic-2026 20:42 · HECHO · Claude (SEGURIDAD) · piel/escaleta.js + piel/lm-piel.js (versión 2026-12-24b): con la escaleta quitada del aula, la salida de sonido sigue despierta durante la clase, como antes. Orden de Iago (20:42). Deshacer: git revert de este commit.
