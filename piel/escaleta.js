@@ -627,6 +627,15 @@
      en pausa o parada (■; el 20-oct, en 4B, se paró a las 17:26 y ya no salió). Encima de todo, también de los Resultados del
      portal. Cerrado (con las faltas marcadas), no vuelve. Antes: solo al acabar el plan. Para quitarlo: FIN_A_SU_HORA = false. */
   var FIN_A_SU_HORA = true;
+  /* (24-dic-2026, Iago, 737-739) la escaleta de la clase vive ya en el Diario local: en el aula quedan la entrada, la previa y
+     «Hoy en clase». Solo se deja de ENSEÑAR (y de sonar y de obedecer al mando): los datos de la semana siguen, porque los
+     iconos y «Lecciones a evaluar» los leen de vista(). Para volver a la de antes: AULA_SOLO_PREVIA_E_INDICE = false. */
+  var AULA_SOLO_PREVIA_E_INDICE = true;
+  function enAula(t) {
+    var v = vista(t);
+    if (AULA_SOLO_PREVIA_E_INDICE && (v.fase === 'clase' || v.fase === 'fin' || v.fase === 'acabada' || v.fase === 'sin' || (v.fase === 'parada' && v.desde >= 0))) return { fase: 'nada' };
+    return v;
+  }
   function vista(t) {
     var c = claseAhora(t); if (!c) return { fase: 'nada' };
     var pub = escaleta(c), e = estado(c), B = bloquesDe(pub, c.grupo), desde = (t - c.t0) / 1000;
@@ -783,7 +792,7 @@
   }
   function avisaFaltas() { if (!UI || !UI.fF) return; UI.fF.classList.remove('lme-pide'); void UI.fF.offsetWidth; UI.fF.classList.add('lme-pide'); }
   function finVisto() {
-    var t = ahora(), v = vista(t); if (!v.c || v.fase !== 'fin') return;
+    var t = ahora(), v = enAula(t); if (!v.c || v.fase !== 'fin') return;
     var e = JSON.parse(JSON.stringify(v.e || {})); delete e.auto; e.finVisto = t; guardarEstado(v.c, e); pintar(true);
   }
 
@@ -2310,7 +2319,7 @@
     var t = ahora(); if (!forzar && t - ULT < 200) return; ULT = t;
     if (!cuenta()) { cerrarTodo(); if (UI) { ver(UI.isla, false); ver(UI.play, false); ver(UI.indice, false); ver(UI.cuenta, false); ver(UI.cartel, false); ver(UI.fin, false); } H.classList.remove('lm-esc-on'); return; }
     if (!forzar && ANT.nada && t < ANT.nada) return;   /* sin clase: se mira cada 2 s */
-    var v = vista(t);
+    var v = enAula(t);
     ANT.nada = (v.fase === 'nada' || v.fase === 'acabada') ? t + 2000 : 0;
     if (ANT.nada) { despierto(false); callarBateria(true); }
     if (PV.caja && !/^(antes|entrada|cuenta|indice)$/.test(v.fase) && !(v.fase === 'parada' && v.desde < 0) && !(EMPIEZA && EMPIEZA.hasta > Date.now()) && Date.now() - PV.visto > 5000) pvQuita();   /* (17-oct-2026) la previa, fuera */
@@ -2552,7 +2561,7 @@
     if (!q || !cuenta()) return;
     var tg = e.target, tipo = tg && tg.tagName === 'INPUT' ? String(tg.type || 'text').toLowerCase() : '';
     if (tg && (tg.isContentEditable || tg.tagName === 'TEXTAREA' || /^(text|search|number|email|url|tel|password)$/.test(tipo))) return;   /* escribiendo: del campo */
-    var v = vista(ahora()); if (v.fase !== 'clase' || !v.a) return;
+    var v = enAula(ahora()); if (v.fase !== 'clase' || !v.a) return;
     e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     try { if (tg && tg !== D.body && tg !== H && tg.blur) tg.blur(); } catch (er) {}   /* que el desplegable no se quede con el foco */
     audio(); despierto(true); accion(q);
@@ -2565,7 +2574,7 @@
     else if (k === 'PageUp' || k === 'ArrowLeft' || k === 'ArrowUp') q = 'ant';
     else if (k === 'F5') q = 'f5';   /* mantener «<» en el mando: nada */
     if (!q || !cuenta()) return;
-    var v = vista(ahora()); if (!v.c || v.fase === 'nada' || v.fase === 'acabada') return;
+    var v = enAula(ahora()); if (!v.c || v.fase === 'nada' || v.fase === 'acabada') return;
     if (q === 'f5') { e.preventDefault(); return; }   /* mientras hay clase, F5 no recarga la página (y no hace nada más) */
     if (PV.caja && PV.caja.classList.contains('lme-on')) return;   /* en la previa, el mando no hace nada */
     if (e.defaultPrevented) return;
