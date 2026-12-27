@@ -88,3 +88,5 @@ Quién: conversación de SEGURIDAD, con las frases de Iago (16:40, «Publica el 
 - 24-dic-2026 17:26 · HECHO · Claude (SEGURIDAD) · piel/escaleta.js + piel/lm-piel.js (versión): la escaleta deja de verse en la pantalla del aula durante la clase y al acabar (quedan previa e índice; vista() y sus datos siguen igual). Orden de Iago del 24-dic. Deshacer: AULA_SOLO_PREVIA_E_INDICE = false y subir la versión, o git revert de este commit.
 
 - 24-dic-2026 20:42 · HECHO · Claude (SEGURIDAD) · piel/escaleta.js + piel/lm-piel.js (versión 2026-12-24b): con la escaleta quitada del aula, la salida de sonido sigue despierta durante la clase, como antes. Orden de Iago (20:42). Deshacer: git revert de este commit.
+
+- 27-dic-2026 20:46 · Claude (SEGURIDAD) · piel/practicas.js (nuevo) + index.html (2 enganches «PRÁCTICAS»): acceso con fecha de fin para el alumnado de prácticas; entra como invitada. Orden de Iago (20:42). Decisión 760. Deshacer: git revert de este commit.
