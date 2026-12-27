@@ -43,7 +43,7 @@
     d.innerHTML = '<p class="gate-mini" id="lmPrTxt" style="text-align:center;margin:0 0 10px">Acceso para el alumnado de prácticas.</p>'
       + '<input class="gate-input txt" id="lmPrNom" type="text" placeholder="Nombre" autocomplete="username" autocapitalize="words" spellcheck="false">'
       + '<input class="gate-input" id="lmPrPass" type="password" placeholder="Contraseña" autocomplete="current-password">'
-      + '<div id="lmPrNueva" style="display:none"><input class="gate-input" id="lmPrCod" type="text" placeholder="Código de alta" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-top:10px"><input class="gate-input" id="lmPrPass2" type="password" placeholder="Repite la contraseña" autocomplete="new-password" style="margin-top:10px">'
+      + '<div id="lmPrNueva" style="display:none"><input class="gate-input" id="lmPrPass2" type="password" placeholder="Repite la contraseña" autocomplete="new-password" style="margin-top:10px"><input class="gate-input" id="lmPrCod" type="text" placeholder="Código de alta" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-top:10px">'
       + '<label class="gate-remember" style="justify-content:flex-start;align-items:flex-start;text-align:left;gap:8px;line-height:1.35"><input type="checkbox" id="lmPrOk" style="margin-top:2px;flex:0 0 auto"><span>He leído y acepto la <a href="politica-privacidad.html" target="_blank" rel="noopener" style="color:var(--accent,#5b9dff);font-weight:700">política de privacidad</a>.</span></label></div>'
       + '<button type="button" class="gate-go" id="lmPrGo">Entrar</button><div class="gate-err" id="lmPrErr"></div>'
       + '<button type="button" class="gate-linkbtn gate-linkbtn2" id="lmPrVolver">Volver al código del curso</button>';
@@ -71,7 +71,7 @@
       try { window.LMPase.quitar(); document.body.classList.remove('lm-pase'); } catch (e) {}
       saludo(); window.unlockGateAlumno(null); return;
     }
-    if (r && r.error === 'primera_vez') { nueva = true; $('lmPrNueva').style.display = ''; $('lmPrTxt').textContent = 'Es tu primera vez: escribe el código de alta que te ha dado Iago, elige tu contraseña (8 caracteres o más) y repítela.'; $('lmPrCod').focus(); return; }
+    if (r && r.error === 'primera_vez') { nueva = true; $('lmPrNueva').style.display = ''; $('lmPrTxt').textContent = 'Es tu primera vez: elige tu contraseña (8 caracteres o más), repítela y escribe el código de alta que te ha dado Iago.'; $('lmPrPass2').focus(); return; }
     err.textContent = r && r.error === 'terminado' ? 'Tu acceso de prácticas ha terminado.' : r && r.error === 'codigo' ? 'Ese código de alta no es correcto.' : r && r.error === 'demasiados_intentos' ? 'Demasiados intentos. Espera 15 minutos.' : r && r.error === 'red' ? 'No hay conexión. Inténtalo de nuevo.' : 'El nombre o la contraseña no son correctos.';
   }
   var t = 0, iv = setInterval(function () { try { if (yo) saludo(); else puerta(); } catch (e) {} if (++t > 240) clearInterval(iv); }, 250);
