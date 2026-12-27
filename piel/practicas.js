@@ -1,7 +1,7 @@
 /* LM at home · ACCESO DE PRÁCTICAS (SEGURIDAD, 27-dic-2026 · decisión 760 · lo pide Iago)
    Quien está en la lista de prácticas de Supabase (suite_practicas) entra en GE y en GP con su nombre y su contraseña, hasta su fecha.
    Dentro es una INVITADA: sin tareas, campana, soluciones ni botones del profesor. En GP, además, ve todas las medallas descubiertas y
-   cada portal abierto entero. La primera vez elige ella la contraseña. En cada visita se pregunta a la nube si sigue activa.
+   cada portal abierto entero. La primera vez elige ella la contraseña, con un código de alta de un solo uso. En cada visita se pregunta a la nube si sigue activa.
    Aquí no hay nombres ni claves. Quitarlo: borrar en los index de GE y GP lo marcado «PRÁCTICAS». */
 (function () {
   'use strict';
@@ -43,7 +43,7 @@
     d.innerHTML = '<p class="gate-mini" id="lmPrTxt" style="text-align:center;margin:0 0 10px">Acceso para el alumnado de prácticas.</p>'
       + '<input class="gate-input txt" id="lmPrNom" type="text" placeholder="Nombre" autocomplete="username" autocapitalize="words" spellcheck="false">'
       + '<input class="gate-input" id="lmPrPass" type="password" placeholder="Contraseña" autocomplete="current-password">'
-      + '<div id="lmPrNueva" style="display:none"><input class="gate-input" id="lmPrPass2" type="password" placeholder="Repite la contraseña" autocomplete="new-password">'
+      + '<div id="lmPrNueva" style="display:none"><input class="gate-input" id="lmPrCod" type="text" placeholder="Código de alta" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-top:10px"><input class="gate-input" id="lmPrPass2" type="password" placeholder="Repite la contraseña" autocomplete="new-password" style="margin-top:10px">'
       + '<label class="gate-remember" style="justify-content:flex-start;align-items:flex-start;text-align:left;gap:8px;line-height:1.35"><input type="checkbox" id="lmPrOk" style="margin-top:2px;flex:0 0 auto"><span>He leído y acepto la <a href="politica-privacidad.html" target="_blank" rel="noopener" style="color:var(--accent,#5b9dff);font-weight:700">política de privacidad</a>.</span></label></div>'
       + '<button type="button" class="gate-go" id="lmPrGo">Entrar</button><div class="gate-err" id="lmPrErr"></div>'
       + '<button type="button" class="gate-linkbtn gate-linkbtn2" id="lmPrVolver">Volver al código del curso</button>';
@@ -58,20 +58,21 @@
     var err = $('lmPrErr'), n = $('lmPrNom').value.trim(), p = $('lmPrPass').value; err.textContent = ''; if (ocupado) return;
     if (!n || !p) { err.textContent = 'Escribe tu nombre y tu contraseña.'; return; }
     if (nueva) {
+      if (!$('lmPrCod').value.trim()) { err.textContent = 'Escribe el código de alta que te ha dado Iago.'; return; }
       if (p.length < 8) { err.textContent = 'La contraseña, de 8 caracteres o más.'; return; }
       if (p !== $('lmPrPass2').value) { err.textContent = 'Las dos contraseñas no coinciden.'; return; }
       if (!$('lmPrOk').checked) { err.textContent = 'Falta aceptar la política de privacidad.'; return; }
     }
     ocupado = true; $('lmPrGo').disabled = true; $('lmPrGo').textContent = 'Entrando…';
-    var r = await rpc('suite_practicas_entrar', { p_nombre: n, p_pass: p, p_crear: nueva });
+    var r = await rpc('suite_practicas_entrar', { p_nombre: n, p_pass: p, p_codigo: nueva ? $('lmPrCod').value : null });
     ocupado = false; $('lmPrGo').disabled = false; $('lmPrGo').textContent = 'Entrar';
     if (r && r.ok) {
       yo = { id: r.id, nombre: r.nombre, hasta: r.hasta }; try { localStorage.setItem(K, JSON.stringify(yo)); localStorage.setItem('lm_puerta', 'alumno'); } catch (e) {}
       try { window.LMPase.quitar(); document.body.classList.remove('lm-pase'); } catch (e) {}
       saludo(); window.unlockGateAlumno(null); return;
     }
-    if (r && r.error === 'primera_vez') { nueva = true; $('lmPrNueva').style.display = ''; $('lmPrTxt').textContent = 'Es tu primera vez: elige tu contraseña (8 caracteres o más) y repítela.'; $('lmPrPass2').focus(); return; }
-    err.textContent = r && r.error === 'terminado' ? 'Tu acceso de prácticas ha terminado.' : r && r.error === 'demasiados_intentos' ? 'Demasiados intentos. Espera 15 minutos.' : r && r.error === 'red' ? 'No hay conexión. Inténtalo de nuevo.' : 'El nombre o la contraseña no son correctos.';
+    if (r && r.error === 'primera_vez') { nueva = true; $('lmPrNueva').style.display = ''; $('lmPrTxt').textContent = 'Es tu primera vez: escribe el código de alta que te ha dado Iago, elige tu contraseña (8 caracteres o más) y repítela.'; $('lmPrCod').focus(); return; }
+    err.textContent = r && r.error === 'terminado' ? 'Tu acceso de prácticas ha terminado.' : r && r.error === 'codigo' ? 'Ese código de alta no es correcto.' : r && r.error === 'demasiados_intentos' ? 'Demasiados intentos. Espera 15 minutos.' : r && r.error === 'red' ? 'No hay conexión. Inténtalo de nuevo.' : 'El nombre o la contraseña no son correctos.';
   }
   var t = 0, iv = setInterval(function () { try { if (yo) saludo(); else puerta(); } catch (e) {} if (++t > 240) clearInterval(iv); }, 250);
   window.LMPracticas = { yo: function () { return yo; }, comprobar: comprobar, salir: salir, direccion: direccion };
